@@ -2,6 +2,7 @@ import { observerFlight } from '~/composables/vatsim/pilots';
 import type {
     VatsimLiveDataShort,
     VatsimShortenedAircraft,
+    VatsimShortenedData,
 } from '~/types/data/vatsim';
 import { isPointInExtent } from '~/composables/index';
 
@@ -159,7 +160,13 @@ export function getDiscordPresence() {
     }
 
     if (atc) {
-        const atc = data.controllers.find(x => x.cid === cid);
+        const othersPrimary = new Set();
+        let atc: VatsimShortenedData['controllers'][0] | undefined;
+
+        data.controllers.forEach(x => {
+            if (x.cid === cid) atc = x;
+            else othersPrimary.add(x.frequency);
+        });
 
         if (atc) {
             presence.details = atc.callsign;
@@ -174,7 +181,7 @@ export function getDiscordPresence() {
             else {
                 const sector = findATCSector(atc);
 
-                const frequenciesSet = new Set(atc.frequencies ?? []);
+                const frequenciesSet = Array.from(new Set(atc.frequencies ?? [])).filter(x => !othersPrimary.has(x) && x !== '121.500' && x !== '122.800');
                 const dataStore = useDataStore();
 
                 if (sector) {
