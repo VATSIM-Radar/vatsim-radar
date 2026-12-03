@@ -1773,7 +1773,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@csstools/css-calc@npm:^3.4.3":
+"@csstools/css-calc@npm:^3.4.3, @csstools/css-calc@npm:^3.4.4":
   version: 3.4.4
   resolution: "@csstools/css-calc@npm:3.4.4"
   peerDependencies:
@@ -1792,7 +1792,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@csstools/css-syntax-patches-for-csstree@npm:^1.1.15, @csstools/css-syntax-patches-for-csstree@npm:^1.1.16":
+"@csstools/css-syntax-patches-for-csstree@npm:^1.1.15, @csstools/css-syntax-patches-for-csstree@npm:^1.1.17":
   version: 1.1.17
   resolution: "@csstools/css-syntax-patches-for-csstree@npm:1.1.17"
   peerDependencies:
@@ -1811,7 +1811,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@csstools/media-query-list-parser@npm:^5.0.2":
+"@csstools/media-query-list-parser@npm:^5.0.2, @csstools/media-query-list-parser@npm:^5.0.3":
   version: 5.0.3
   resolution: "@csstools/media-query-list-parser@npm:5.0.3"
   peerDependencies:
@@ -11592,16 +11592,16 @@ __metadata:
   languageName: node
   linkType: hard
 
-"ioredis@npm:6.1.0":
-  version: 6.1.0
-  resolution: "ioredis@npm:6.1.0"
+"ioredis@npm:6.1.1":
+  version: 6.1.1
+  resolution: "ioredis@npm:6.1.1"
   dependencies:
     "@ioredis/commands": "npm:2.4.0"
     debug: "npm:4.4.3"
     denque: "npm:2.1.0"
     redis-errors: "npm:1.2.0"
     standard-as-callback: "npm:2.1.0"
-  checksum: 10c0/ef4816f25468068c33ece200ef02070565535997c55c4a5cab0a822abb47ba3cbe45581be05ee04d5339cf8067befe8803523562cc2e91819070f6029048abbe
+  checksum: 10c0/994de9b9d88db5b790696b3955892fe8811bbede282835476b1dbeca96a73490597bdf8ee2f978ec7706410ebc425dd280a81ccffb754e5c588daf54a98e8674
   languageName: node
   linkType: hard
 
@@ -16324,15 +16324,15 @@ __metadata:
   languageName: node
   linkType: hard
 
-"stylelint@npm:18.1.0":
-  version: 18.1.0
-  resolution: "stylelint@npm:18.1.0"
+"stylelint@npm:18.2.0":
+  version: 18.2.0
+  resolution: "stylelint@npm:18.2.0"
   dependencies:
-    "@csstools/css-calc": "npm:^3.4.3"
+    "@csstools/css-calc": "npm:^3.4.4"
     "@csstools/css-parser-algorithms": "npm:^4.0.2"
-    "@csstools/css-syntax-patches-for-csstree": "npm:^1.1.16"
+    "@csstools/css-syntax-patches-for-csstree": "npm:^1.1.17"
     "@csstools/css-tokenizer": "npm:^4.0.2"
-    "@csstools/media-query-list-parser": "npm:^5.0.2"
+    "@csstools/media-query-list-parser": "npm:^5.0.3"
     "@csstools/selector-resolve-nested": "npm:^4.0.2"
     "@csstools/selector-specificity": "npm:^6.0.1"
     colord: "npm:^2.13.0"
@@ -16341,7 +16341,7 @@ __metadata:
     ignore: "npm:^7.0.14"
     import-meta-resolve: "npm:^4.2.0"
     picomatch: "npm:^4.0.7"
-    postcss: "npm:^8.5.33"
+    postcss: "npm:^8.5.34"
     postcss-safe-parser: "npm:^7.1.0"
     postcss-selector-parser: "npm:^7.2.1"
     postcss-value-parser: "npm:^4.2.0"
@@ -16349,7 +16349,7 @@ __metadata:
     write-file-atomic: "npm:^8.0.0"
   bin:
     stylelint: bin/stylelint.mjs
-  checksum: 10c0/ca932128f391952131820580ec42b26c49c011cc56f6243e4447677d910bea9233225b0a48aca1fb3183684ee21d24accbaccd3405d6580b3935d9b1ae670421
+  checksum: 10c0/27bac36aeeb78a6d0e48143e8efdefd2a884e311bd1db6ca850cd5c1c2e1fa4aa13f3a52eea756d752b4e43e807496728faf721d7e400c7ff3ad5391b76d3b49
   languageName: node
   linkType: hard
 
@@ -17526,7 +17526,7 @@ __metadata:
     discord.js: "npm:14.28.1"
     eslint: "npm:10.16.0"
     fast-xml-parser: "npm:5.12.1"
-    ioredis: "npm:6.1.0"
+    ioredis: "npm:6.1.1"
     jsonwebtoken: "npm:9.0.3"
     jwks-rsa: "npm:4.1.0"
     kafka-lz4-lite: "npm:2.0.1"
@@ -17548,7 +17548,7 @@ __metadata:
     sass-embedded: "npm:1.108.2"
     sharp: "npm:0.35.6"
     srvx: "npm:1.0.8"
-    stylelint: "npm:18.1.0"
+    stylelint: "npm:18.2.0"
     stylelint-config-clean-order: "npm:10.0.0"
     stylelint-config-html: "npm:2.0.0"
     stylelint-config-recommended: "npm:19.1.0"
