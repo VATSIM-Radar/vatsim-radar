@@ -29,7 +29,7 @@
   "dependencies": {
     "7zip-min": "3.0.3",
     "@aws-sdk/client-s3": "3.1183.0",
-    "@nuxt/devtools": "^4.0.0",
+    "@nuxt/devtools": "4.3.0",
     "@nuxt/image": "2.2.1",
     "@photostructure/tz-lookup": "11.8.0",
     "@pinia/nuxt": "1.0.3",

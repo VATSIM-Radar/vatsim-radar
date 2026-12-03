@@ -3961,7 +3961,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@nuxt/devtools@npm:^4.0.0":
+"@nuxt/devtools@npm:4.3.0":
   version: 4.3.0
   resolution: "@nuxt/devtools@npm:4.3.0"
   dependencies:
@@ -17478,7 +17478,7 @@ __metadata:
     7zip-min: "npm:3.0.3"
     "@aws-sdk/client-s3": "npm:3.1183.0"
     "@navigraph/amdb": "npm:1.1.4"
-    "@nuxt/devtools": "npm:^4.0.0"
+    "@nuxt/devtools": "npm:4.3.0"
     "@nuxt/eslint": "npm:1.17.0"
     "@nuxt/image": "npm:2.2.1"
     "@nuxtjs/stylelint-module": "npm:5.2.0"
