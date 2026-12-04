@@ -251,7 +251,7 @@ WHERE ${ sqlIdentifier(getTimestampColumn()) } >= ${ sqlTimestamp(new Date(start
   AND ${ sqlIdentifier(getTimestampColumn()) } <= ${ endDate ? sqlTimestamp(new Date(endDate)) : 'now()' }
   AND ${ sqlIdentifier('cid') } = ${ sqlString(cid) }
 ORDER BY ${ sqlIdentifier(getTimestampColumn()) } DESC
-LIMIT ${ limit * 10 }`;
+LIMIT ${ limit }`;
 
     const rows = await getFlightRows(sqlQuery);
 
@@ -300,7 +300,7 @@ ORDER BY ${ sqlIdentifier(getTimestampColumn()) } DESC`;
 export async function getQuestDBOnlineFlightTurns(cid: string, start?: string) {
     const { rows: [row] } = await getQuestDBFlightsForCid({
         cid,
-        limit: 1,
+        limit: 100,
         onlineOnly: true,
         startDate: Date.now() - ONLINE_FLIGHT_LOOKBACK,
     });
