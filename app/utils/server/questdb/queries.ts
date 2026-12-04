@@ -172,11 +172,47 @@ function isGroundPlanResubmission(row: QuestDBFlight, previousRow: QuestDBFlight
         row.fpl_revision === 1;
 }
 
+function removeTemporaryPlanGaps(rows: QuestDBFlight[]): QuestDBFlight[] {
+    const filteredRows: QuestDBFlight[] = [];
+
+    for (let index = 0; index < rows.length; index++) {
+        const row = rows[index];
+        filteredRows.push(row);
+        if (!row.fpl_arrival || !row.callsign) continue;
+
+        let nextIndex = index + 1;
+        while (nextIndex < rows.length) {
+            const candidate = rows[nextIndex];
+            if (candidate.cid !== row.cid || candidate.callsign !== row.callsign || candidate.fpl_arrival) break;
+            nextIndex++;
+        }
+
+        const nextPlan = rows[nextIndex];
+        if (nextIndex === index + 1 || !nextPlan?.fpl_arrival) continue;
+
+        // A reconnect can briefly drop the plan between snapshots of the same flight.
+        if (nextPlan.cid === row.cid &&
+            nextPlan.callsign === row.callsign &&
+            nextPlan.fpl_departure === row.fpl_departure &&
+            nextPlan.fpl_arrival === row.fpl_arrival &&
+            nextPlan.fpl_departure_time === row.fpl_departure_time &&
+            nextPlan.fpl_enroute_time === row.fpl_enroute_time &&
+            nextPlan.fpl_route === row.fpl_route &&
+            !isGroundPlanResubmission(row, nextPlan)) {
+            index = nextIndex - 1;
+        }
+    }
+
+    return filteredRows;
+}
+
 export function filterRows(rows: QuestDBFlight[]): QuestDBFlight[] {
-    return rows.filter((row, index) => {
-        const previousRow = findAdjacentPlan(rows, index, -1, row.callsign);
-        const nextRow = rows[index + 1];
-        const nextPlan = findAdjacentPlan(rows, index, 1, row.callsign);
+    const continuousRows = removeTemporaryPlanGaps(rows);
+
+    return continuousRows.filter((row, index) => {
+        const previousRow = findAdjacentPlan(continuousRows, index, -1, row.callsign!);
+        const nextRow = continuousRows[index + 1];
+        const nextPlan = findAdjacentPlan(continuousRows, index, 1, row.callsign!);
 
         // Keep the new snapshot and remove its older identical snapshot.
         if (previousRow && isGroundPlanResubmission(previousRow, row)) return false;
