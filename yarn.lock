@@ -264,9 +264,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@aws-sdk/client-s3@npm:3.1183.0":
-  version: 3.1183.0
-  resolution: "@aws-sdk/client-s3@npm:3.1183.0"
+"@aws-sdk/client-s3@npm:3.1184.0":
+  version: 3.1184.0
+  resolution: "@aws-sdk/client-s3@npm:3.1184.0"
   dependencies:
     "@aws-sdk/checksums": "npm:^3.1002.7"
     "@aws-sdk/core": "npm:^3.981.2"
@@ -279,7 +279,7 @@ __metadata:
     "@smithy/node-http-handler": "npm:^4.14.2"
     "@smithy/types": "npm:^4.20.0"
     tslib: "npm:^2.6.2"
-  checksum: 10c0/e6203ac60291d4951588a238390f904239c15eeffa3d5a5ac74b2add07eb31cc823b80198aff9064a187fe139314a46d7a648e47a38acfe4f73c89cfb5300a57
+  checksum: 10c0/16a87e839ece91be148df5111c3e94941a7a4bf420aae51dca5c097aa4ad6f490d1e729a99c6dd8c46c8fe362a251bb173287c6a60ed25d24e85b0cb039bb19c
   languageName: node
   linkType: hard
 
@@ -17452,7 +17452,19 @@ __metadata:
   languageName: node
   linkType: hard
 
-"valibot@npm:1.5.0, valibot@npm:^1.5.0":
+"valibot@npm:1.6.0":
+  version: 1.6.0
+  resolution: "valibot@npm:1.6.0"
+  peerDependencies:
+    typescript: ">=5"
+  peerDependenciesMeta:
+    typescript:
+      optional: true
+  checksum: 10c0/2b20c7a955c10c95b4b821b03788889c649ce01e8d8f0b416c76a4f3e8a39e8ffc15654b8519156403c410206ebf906d5c8b1f8da7c75628cbe6af8df1b5794d
+  languageName: node
+  linkType: hard
+
+"valibot@npm:^1.5.0":
   version: 1.5.0
   resolution: "valibot@npm:1.5.0"
   peerDependencies:
@@ -17476,7 +17488,7 @@ __metadata:
   resolution: "vatsim-radar@workspace:."
   dependencies:
     7zip-min: "npm:3.0.3"
-    "@aws-sdk/client-s3": "npm:3.1183.0"
+    "@aws-sdk/client-s3": "npm:3.1184.0"
     "@navigraph/amdb": "npm:1.1.4"
     "@nuxt/devtools": "npm:4.3.0"
     "@nuxt/eslint": "npm:1.17.0"
@@ -17560,7 +17572,7 @@ __metadata:
     tsx: "npm:4.23.15"
     typescript: "npm:6.0.3"
     ua-parser-js: "npm:2.0.10"
-    valibot: "npm:1.5.0"
+    valibot: "npm:1.6.0"
     vite-plugin-eslint2: "npm:5.3.0"
     vite-plugin-pwa: "npm:2.0.0"
     vite-svg-loader: "npm:5.1.3"
