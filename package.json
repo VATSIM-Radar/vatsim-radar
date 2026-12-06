@@ -28,7 +28,7 @@
   },
   "dependencies": {
     "7zip-min": "3.0.3",
-    "@aws-sdk/client-s3": "3.1183.0",
+    "@aws-sdk/client-s3": "3.1185.0",
     "@nuxt/devtools": "4.3.0",
     "@nuxt/image": "2.2.1",
     "@photostructure/tz-lookup": "11.8.0",
@@ -83,7 +83,7 @@
     "srvx": "1.0.8",
     "svgo": "4.1.0",
     "ua-parser-js": "2.0.10",
-    "valibot": "1.5.0",
+    "valibot": "1.6.0",
     "vite-plugin-pwa": "2.0.0",
     "vite-svg-loader": "5.1.3",
     "vitepress": "1.6.4",
@@ -98,7 +98,7 @@
     "@nuxt/eslint": "1.17.0",
     "@nuxtjs/stylelint-module": "5.2.0",
     "@stylistic/eslint-plugin": "6.0.1",
-    "@stylistic/stylelint-plugin": "6.0.1",
+    "@stylistic/stylelint-plugin": "6.0.2",
     "@types/adm-zip": "0.6.0",
     "@types/better-sqlite3": "9.6.0",
     "@types/deep-equal": "1.0.4",
@@ -124,7 +124,7 @@
     "tsx": "4.23.15",
     "typescript": "6.0.3",
     "vite-plugin-eslint2": "5.3.0",
-    "vue-tsc": "3.3.14"
+    "vue-tsc": "3.4.0"
   },
   "dependenciesMeta": {
     "better-sqlite3@13.2.0": {
