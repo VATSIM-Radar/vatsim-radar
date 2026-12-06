@@ -17,6 +17,7 @@ const iframeWhitelist = [
     'efb.teamcovey.org',
     'vatsim-scandinavia.org',
     'vatca.org',
+    'efb.virtualetd.com',
 ];
 
 export async function useIframeHeader() {
