@@ -205,7 +205,7 @@
             </template>
         </div>
         <ui-button
-            v-else
+            v-else-if="!store.config.noAuth"
             @click="vatsimAuth"
         >
             Authorize to manage presets

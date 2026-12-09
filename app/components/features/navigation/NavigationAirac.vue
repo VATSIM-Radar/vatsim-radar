@@ -2,8 +2,8 @@
     <div
         v-if="dataStore.versions.value?.navigraph"
         class="airac"
-        :class="{ 'airac--current': !!store.user?.hasFms }"
-        @click="!store.user?.hasFms ? store.airacPopup = true : undefined"
+        :class="{ 'airac--current': !!store.user?.hasFms || store.config.noAuth }"
+        @click="(!store.user?.hasFms && (!store.config.noAuth || store.user?.hasFms === false)) ? store.airacPopup = true : undefined"
     >
         <div
             v-if="mapStore.isNavigraphUpdating"
@@ -44,7 +44,7 @@
                     dataStore.versions.value.navigraph.current.split('-')[0]
                 }}
             </template>
-            <template v-else-if="mapStore.isNavigraphUpdating">
+            <template v-else-if="mapStore.isNavigraphUpdating || store.config.noAuth">
                 AIRAC {{
                     dataStore.versions.value.navigraph.outdated.split('-')[0]
                 }}

@@ -112,6 +112,7 @@ Fast live updates:
 
 - `app/app.vue` is the Nuxt app root. It provides OpenLayers `map` and `layer-group` refs to descendants and handles iframe postMessage auth/logout integration.
 - `app/layouts/default.vue` is the main shell. It mounts header/footer, init/update popups, data policy UI, theme selection, supervisor checks, and route content.
+- The layout calls `checkAndSetMapPreset()` in `app/composables/map/presets.ts` to initialize `store.config`, including the `auth_flow` URL option. The VATSIM and Navigraph sign-in actions live in `app/composables/vatsim/auth.ts`. Account settings render `SettingsUser.vue` and `SettingsNavigraph.vue` under `app/components/features/settings/v2/misc/`. `NavigationAirac.vue` owns the AIRAC display and popup trigger in the mobile menu and footer. `ViewFooter.vue` owns the popup and selects its connect or subscription actions based on the user's Navigraph status.
 - `app/pages/index.vue` renders the main map page through async `ViewMap`.
 - `app/error.vue` renders Nuxt error states.
 

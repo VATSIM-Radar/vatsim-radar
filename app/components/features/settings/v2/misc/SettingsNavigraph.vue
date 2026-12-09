@@ -15,7 +15,7 @@
             </template>
         </ui-chip>
         <ui-button
-            v-if="store.user?.hasFms === null"
+            v-if="store.user?.hasFms === null && !store.config.noAuth"
             type="link"
             @click="navigraphAuth"
         >
@@ -37,7 +37,7 @@
             Subscription Options
         </ui-button>
         <ui-button
-            v-else-if="!store.user"
+            v-else-if="!store.user && !store.config.noAuth"
             type="link"
             @click="vatsimAuth"
         >

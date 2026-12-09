@@ -58,6 +58,8 @@ export interface SiteConfig {
     center?: Coordinate;
     zoom?: number;
 
+    noAuth?: boolean;
+
     showCornerLogo?: boolean;
 
     filter?: {
@@ -141,7 +143,6 @@ export const useStore = defineStore('index', {
         updateATCTracons: false,
         cookieCustomize: false as boolean | 'init',
 
-        loginPopup: false,
         deleteAccountPopup: false,
         deleteNavigraphPopup: false,
         airacPopup: false,

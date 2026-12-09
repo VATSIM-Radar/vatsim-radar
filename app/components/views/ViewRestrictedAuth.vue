@@ -11,6 +11,7 @@
         <template v-if="!store.user">
             You have to authorize and be allowed to use this version of VATSIM Radar. Please <code>/qa-verify</code> in Discord if you have access and authorize:<br><br>
             <ui-button
+                v-if="!store.config.noAuth"
                 width="200px"
                 @click="vatsimAuth"
             >
