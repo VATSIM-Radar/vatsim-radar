@@ -93,6 +93,17 @@ export interface VatglassesAirport {
     };
 }
 
+export interface VatglassesExtend {
+    type?: 'match' | 'override';
+    maps: {
+        suffix?: string[];
+        map?: {
+            key: string;
+            value: string | string[];
+        };
+    }[];
+}
+
 export interface VatglassesData {
     [key: string]: {
         airports: {
@@ -112,6 +123,7 @@ export interface VatglassesData {
         positions: {
             [key: string]: VatglassesPosition;
         };
+        extend?: VatglassesExtend;
     };
 }
 export interface VatglassesAPIData {
