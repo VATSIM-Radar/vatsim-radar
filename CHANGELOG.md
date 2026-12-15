@@ -1,5 +1,9 @@
 # Changelog
 
+# [2.1.0-alpha.2]
+
+- Improved performance when displaying a lot of arriving/departed aircraft (highlighted on map)
+
 # [2.1.0-alpha.1]
 
 - Improved ATIS runway detection by fabienn-c
