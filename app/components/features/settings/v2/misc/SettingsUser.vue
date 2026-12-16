@@ -2,7 +2,7 @@
     <div class="settings-user __vertical-group-16">
         <ui-text type="1b">VATSIM ID: <strong>{{store.user?.cid ?? 'Not logged in'}}</strong></ui-text>
         <ui-button
-            v-if="store.user && !store.user.cid"
+            v-if="store.user && !store.user.cid && !store.config.noAuth"
             size="S"
             @click="vatsimAuth"
         >

@@ -1,6 +1,7 @@
 import { isIframe } from '~/composables';
 
 export function vatsimAuth() {
+    if (useStore().config.noAuth) return;
     useCookie<string>('redirect', {
         sameSite: 'none',
         path: '/',

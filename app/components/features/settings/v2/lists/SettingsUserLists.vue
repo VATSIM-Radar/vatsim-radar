@@ -35,7 +35,7 @@
                         User Lists
                     </ui-text>
                     <ui-button
-                        :disabled="store.lists.length >= MAX_USER_LISTS"
+                        :disabled="store.lists.length >= MAX_USER_LISTS || !store.user"
                         size="S"
                         @click="router.push({ query: { list: 'new' } })"
                     >
@@ -95,7 +95,7 @@
                     <ui-text type="h5">
                         Only logged in users can save user lists and add friends.
                     </ui-text>
-                    <ui-button @click="vatsimAuth">
+                    <ui-button v-if="!store.config.noAuth" @click="vatsimAuth">
                         Login
                     </ui-button>
                 </template>

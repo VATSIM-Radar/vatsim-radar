@@ -197,7 +197,14 @@ export async function checkAndSetMapPreset() {
     const store = useStore();
     const dataStore = useDataStore();
 
-    if (!query.preset) return;
+    const defaultPreset: SiteConfig = {};
+
+    if (query.auth_flow === '0') defaultPreset.noAuth = true;
+
+    if (!query.preset) {
+        store.config = defaultPreset;
+        return;
+    }
 
     let preset: SiteConfig = {};
 
@@ -315,7 +322,7 @@ export async function checkAndSetMapPreset() {
         setUserTemporaryFilter(createUserFilterFromPresetFilter(filter));
     }
 
-    store.config = preset;
+    store.config = Object.assign(defaultPreset, preset);
     if (typeof query.theme === 'string' && (query.theme === 'default' || query.theme in themesList)) {
         preset.theme = query.theme as ThemesList;
     }

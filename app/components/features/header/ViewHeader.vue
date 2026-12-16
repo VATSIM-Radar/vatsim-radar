@@ -147,7 +147,7 @@
                 </popup-aside>
             </div>
             <div
-                v-if="config.public.IS_DOWN !== 'true'"
+                v-if="config.public.IS_DOWN !== 'true' && (!store.config.noAuth || store.user)"
                 class="header__sections_section"
             >
                 <ui-button

@@ -1,21 +1,4 @@
 <template>
-    <popup-fullscreen v-model="store.loginPopup">
-        <template #title>
-            Authorize via VATSIM
-        </template>
-        In order to edit and save your settings, you must authorize first.
-        <template #actions>
-            <ui-button
-                type="secondary"
-                @click="store.loginPopup = false"
-            >
-                Stand by
-            </ui-button>
-            <ui-button @click="vatsimAuth">
-                Wilco
-            </ui-button>
-        </template>
-    </popup-fullscreen>
     <popup-fullscreen v-model="store.deleteAccountPopup">
         <template #title>
             Account Deletion
@@ -59,7 +42,6 @@
 import PopupFullscreen from '~/components/popups/PopupFullscreen.vue';
 import UiButton from '~/components/ui/buttons/UiButton.vue';
 import { useStore } from '~/store';
-import { vatsimAuth } from '../../../composables/vatsim/auth';
 
 const store = useStore();
 
