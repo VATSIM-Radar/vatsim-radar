@@ -275,9 +275,16 @@ const feature = computed(() => {
 const pilots = computed(() => {
     if (!feature.value) return [];
 
-    const frequenciesSet = new Set(atc.value?.frequencies ?? []);
+    const othersPrimary = new Set();
 
-    return dataStore.vatsim.data.pilots.value.filter(pilot => pilot.frequencies.some(x => frequenciesSet.has(x) && isPointInExtent([pilot.longitude, pilot.latitude], feature.value!))).sort((a, b) => a.callsign.localeCompare(b.callsign));
+    dataStore.vatsim.data.controllers.value.forEach(x => {
+        if (x.cid === atc.value?.cid) return;
+        othersPrimary.add(x.frequency);
+    });
+
+    const frequenciesSet = [...new Set(atc.value?.frequencies ?? [])].filter(x => !othersPrimary.has(x) && x !== '121.500' && x !== '122.800');
+
+    return dataStore.vatsim.data.pilots.value.filter(pilot => pilot.frequencies.some(x => frequenciesSet.includes(x) && isPointInExtent([pilot.longitude, pilot.latitude], feature.value!))).sort((a, b) => a.callsign.localeCompare(b.callsign));
 });
 
 function focusOnFeature() {

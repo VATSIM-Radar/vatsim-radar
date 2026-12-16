@@ -1,5 +1,9 @@
 # Changelog
 
+# [2.1.0-alpha.2]
+
+- Improved performance when displaying a lot of arriving/departed aircraft (highlighted on map)
+
 # [2.1.0-alpha.1]
 
 - Improved ATIS runway detection by fabienn-c
@@ -9,6 +13,7 @@
   longer being highlighted
 - "Booked" controller will no longer display on facility hover if relief controller is online with double underscore
 - Booked until and additional frequencies will now display even if no ATIS is present
+- Fixed controller's controlled aircraft list showing aircraft on others controllers frequencies, as well as advisory and guard
 
 # [2.0.5-4]
 

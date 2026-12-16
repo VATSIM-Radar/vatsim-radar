@@ -10,15 +10,11 @@ import { useMapStore } from '~/store/map';
 import { getColorFromSettings, hexToRgb } from '~/composables/settings/colors';
 import {
     fetchAircraftPngIcon,
-    fetchAircraftSvgIcon,
     getAircraftStatusColor,
     getFlightRowColor,
     ownFlight,
-    reColorSvg,
 } from '~/composables/vatsim/pilots';
 import type { MapAircraftStatus } from '~/composables/vatsim/pilots';
-import type { AircraftIcon } from '~/utils/icons';
-import type { PartialRecord } from '~/types';
 import { getResolvedScale } from '~/utils/map/aircraft-scale';
 import { globalComputed } from '~/composables';
 import { getColorValueByKey, useSettingValueFromFunc } from '~/composables/settings/v2/utils.ts';
@@ -30,10 +26,8 @@ const MAX_FETCHED_PNG_ICONS = 256;
 let aircraftImageStyleCache = new Map<number, { key: string; image: Icon; pngSrc?: string }>();
 let hitboxImageCache: Record<string, RegularShape> = {};
 let styleCache: Record<string, Style> = {};
-let svgSrcCache = new Map<number, { key: string; src: string }>();
 let aircraftStyleCids = new Set<number>();
 
-const fetchedIcons: PartialRecord<AircraftIcon, string | Promise<string>> = {};
 const fetchedPngIcons = new Map<string, HTMLImageElement | Promise<HTMLImageElement>>();
 let refreshAircraftStyle: (() => void) | undefined;
 let refreshAircraftStyleFrame: number | null = null;
@@ -57,26 +51,6 @@ function trimFetchedPngIcons() {
         if ('then' in value || activeSources.has(src)) continue;
         fetchedPngIcons.delete(src);
     }
-}
-
-function scheduleIconForFetch(icon: AircraftIcon) {
-    if (typeof fetchedIcons[icon] === 'string') return fetchedIcons[icon];
-
-    // Already scheduled
-    if (fetchedIcons[icon]) return null;
-
-    fetchedIcons[icon] = fetchAircraftSvgIcon(icon);
-    fetchedIcons[icon]
-        .then(x => {
-            fetchedIcons[icon] = x;
-            scheduleAircraftStyleRefresh();
-        })
-        .catch(e => {
-            console.error(e);
-            delete fetchedIcons[icon];
-        });
-
-    return null;
 }
 
 function schedulePngIconForFetch(src: string, fallbackSrc?: string) {
@@ -119,23 +93,6 @@ function schedulePngIconForFetch(src: string, fallbackSrc?: string) {
 
 function getMaxRotatedHeight(width: number, height: number): number {
     return Math.sqrt((width * width) + (height * height));
-}
-
-function svgToDataURI(svg: string) {
-    const encoded = encodeURIComponent(svg)
-        .replace(/'/g, '%27')
-        .replace(/"/g, '%22');
-    return `data:image/svg+xml,${ encoded }`;
-}
-
-function getCachedAircraftSvgSrc(icon: AircraftIcon, status: MapAircraftStatus, cid: number, theme: string, color: string, svg: string) {
-    const key = `${ icon }|${ status }|${ cid }|${ theme }|${ color }`;
-    const cached = svgSrcCache.get(cid);
-    if (cached?.key === key) return cached.src;
-
-    const src = svgToDataURI(reColorSvg(svg, status, cid, color));
-    svgSrcCache.set(cid, { key, src });
-    return src;
 }
 
 function getColorAlpha(color: string) {
@@ -197,7 +154,6 @@ export function setAircraftStyle(layer: VectorLayer) {
     styleCache = {};
     hitboxImageCache = {};
     aircraftImageStyleCache = new Map();
-    svgSrcCache = new Map();
     aircraftStyleCids = new Set();
     const store = useStore();
     const mapStore = useMapStore();
@@ -266,8 +222,7 @@ export function setAircraftStyle(layer: VectorLayer) {
             }
 
             const cachedImage = cachedImageStyle?.getImage();
-            const needsSvg = (status !== 'default' && status !== 'ground') || !!favorites.value[cid] || !!getWFPilot(cid);
-            const iconReady = cachedImage?.getImageState() === ImageState.LOADED && (!needsSvg || typeof fetchedIcons[icon.icon] === 'string');
+            const iconReady = cachedImage?.getImageState() === ImageState.LOADED;
 
             if (properties.styleCacheKey === styleCacheKey && cachedImageStyle && iconReady) {
                 if (mapStore.renderedPilots && mapStore.getRenderedPilotsCount > aircraftShowLimit.value) return cachedImageStyle;
@@ -313,11 +268,7 @@ export function setAircraftStyle(layer: VectorLayer) {
             const pngSrc = `/_ipx/w_${ getAircraftPngWidth(scaledWidth) },quality_85,f_webp/aircraft/${ icon.icon }${ suffix }.png`;
             const fallbackPngSrc = `/aircraft/${ icon.icon }${ suffix }.png`;
 
-            let svg: string | null = null;
-            let optimizedPng: HTMLImageElement | null = null;
-
-            if (!pngImage) svg = scheduleIconForFetch(icon.icon);
-            else optimizedPng = schedulePngIconForFetch(pngSrc, fallbackPngSrc);
+            const optimizedPng = schedulePngIconForFetch(pngSrc, fallbackPngSrc);
             const fallbackPng = fetchedPngIcons.get(fallbackPngSrc);
             const png = optimizedPng ?? (fallbackPng && !('then' in fallbackPng) ? fallbackPng : null);
             const activePngSrc = optimizedPng ? pngSrc : fallbackPngSrc;
@@ -327,16 +278,12 @@ export function setAircraftStyle(layer: VectorLayer) {
                 : declutter ? (mapStore.renderedPilots && mapStore.getRenderedPilotsCount > aircraftShowLimit.value) : false;
 
             const pngItem = png ?? fallbackPngSrc;
-            const svgColor = svg || !pngImage ? aircraftColor : undefined;
-            const statusIconColor = svgColor ? `rgb(${ hexToRgb(svgColor) })` : undefined;
-            const statusIconOpacity = svgColor ? getColorAlpha(svgColor) ?? 1 : undefined;
-            const useSvgFallback = !pngImage && !svg;
             let iconColor: string | undefined;
             let iconOpacity: number | undefined;
 
-            if (useSvgFallback) {
-                iconColor = statusIconColor;
-                iconOpacity = heatmap.value ? 0 : statusIconOpacity;
+            if (!pngImage) {
+                iconColor = `rgb(${ hexToRgb(aircraftColor) })`;
+                iconOpacity = heatmap.value ? 0 : getColorAlpha(aircraftColor) ?? 1;
             }
             else {
                 iconColor = filterColor ? `rgb(${ hexToRgb(filterColor) })` : ((color && color.color !== 'blue500') ? getColorFromSettings(color) : undefined);
@@ -347,34 +294,31 @@ export function setAircraftStyle(layer: VectorLayer) {
                 }
             }
 
-            const svgSrc = svg ? getCachedAircraftSvgSrc(icon.icon, status, cid, store.theme, aircraftColor, svg) : undefined;
             const imageStyleKey = [
-                svgSrc ? 'svg' : 'png',
                 icon.icon,
                 scaledWidth,
                 scaledHeight,
                 shouldDeclutter,
-                svgSrc ? store.theme : undefined,
-                svgSrc ? svgColor : activePngSrc,
+                activePngSrc,
                 aircraftColor,
-                svgSrc ? Number(!heatmap.value) : iconColor,
-                svgSrc ? undefined : iconOpacity,
-                svgSrc ? undefined : !!png,
+                iconColor,
+                iconOpacity,
+                !!png,
             ].join('|');
 
             let cachedAircraftImage = aircraftImageStyleCache.get(cid);
             if (!cachedAircraftImage || cachedAircraftImage.key !== imageStyleKey) {
                 cachedAircraftImage = {
                     key: imageStyleKey,
-                    pngSrc: pngImage ? activePngSrc : undefined,
+                    pngSrc: activePngSrc,
                     image: new Icon({
-                        src: svgSrc ?? (typeof pngItem === 'string' ? pngItem : undefined),
-                        img: svgSrc ? undefined : png ?? undefined,
+                        src: typeof pngItem === 'string' ? pngItem : undefined,
+                        img: png ?? undefined,
                         declutterMode: shouldDeclutter ? 'declutter' : 'obstacle',
                         width: scaledWidth,
                         height: scaledHeight,
-                        color: svgSrc ? undefined : iconColor,
-                        opacity: svgSrc ? Number(!heatmap.value) : iconOpacity,
+                        color: iconColor,
+                        opacity: iconOpacity,
                         rotateWithView: true,
                     }),
                 };
@@ -453,7 +397,6 @@ export function pruneAircraftStyleCache(activeCids: ReadonlySet<number>) {
         delete styleCache[`aircraft-${ cid }-text`];
         delete styleCache[`aircraft-${ cid }-hitbox`];
         aircraftImageStyleCache.delete(cid);
-        svgSrcCache.delete(cid);
         aircraftStyleCids.delete(cid);
     }
 
@@ -478,7 +421,6 @@ export function disposeAircraftStyle() {
     refreshAircraftStyleFrame = null;
     refreshAircraftStyle = undefined;
     aircraftImageStyleCache.clear();
-    svgSrcCache.clear();
     aircraftStyleCids.clear();
 }
 
