@@ -354,7 +354,6 @@ import type {
 import type { UserDashboard } from '~/utils/server/handlers/dashboards';
 import type { UserMapSettingsColor } from '~/utils/server/handlers/map-settings';
 import type { SelectItem } from '~/types/components/select';
-import { VueDraggable } from 'vue-draggable-plus';
 import DragIcon from '~/assets/icons/kit/drag.svg?component';
 
 const props = defineProps({
@@ -371,6 +370,8 @@ const props = defineProps({
 const emit = defineEmits<{ saved: [id: number] }>();
 
 const model = defineModel({ type: Boolean, default: false });
+
+const VueDraggable = defineAsyncComponent(() => import('vue-draggable-plus').then(module => module.VueDraggable));
 
 const dataStore = useDataStore();
 

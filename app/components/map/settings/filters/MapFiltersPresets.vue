@@ -316,7 +316,6 @@ import type { UserPreset } from '#prisma';
 import { useStore } from '~/store';
 import UiToggle from '~/components/ui/inputs/UiToggle.vue';
 import equal from 'deep-equal';
-import { VueDraggable } from 'vue-draggable-plus';
 import PopupFullscreen from '~/components/popups/PopupFullscreen.vue';
 import UiNotification from '~/components/ui/data/UiNotification.vue';
 import { vatsimAuth } from '../../../../composables/vatsim/auth';
@@ -385,6 +384,8 @@ const emit = defineEmits({
 });
 
 defineSlots<{ title: () => any; data: (settings: { preset: UserCustomPreset['json']; id?: number }) => any }>();
+
+const VueDraggable = defineAsyncComponent(() => import('vue-draggable-plus').then(module => module.VueDraggable));
 
 // eslint-disable-next-line vue/no-setup-props-reactivity-loss
 const localPresets = shallowRef(props.presets);

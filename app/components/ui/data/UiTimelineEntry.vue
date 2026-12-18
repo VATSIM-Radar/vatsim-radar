@@ -148,7 +148,7 @@ function getSumOffset(index: number): number {
     font-size: 14px;
 
     background: rgb(var(--blue300), 0.3);
-    box-shadow: 5px 5px 4px varToRgba($darkGray900, 0.3);
+    box-shadow: 5px 5px 4px varToRgba('darkGray900', 0.3);
 
     &-lightmode {
         background: rgb(var(--blue300), 0.4);

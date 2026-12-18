@@ -7,9 +7,7 @@ import TileLayer from 'ol/layer/Tile.js';
 import type { TileJSON } from 'ol/source.js';
 import { XYZ } from 'ol/source.js';
 import type { PartialRecord } from '~/types';
-import { applyStyle } from 'ol-mapbox-style';
 import VectorTileLayer from 'ol/layer/VectorTile.js';
-import { layers, namedFlavor } from '@protomaps/basemaps';
 
 import { isVatGlassesActive } from '~/utils/data/vatglasses';
 import { buildAttributions } from '~/composables/map';
@@ -162,7 +160,12 @@ useHead(() => ({
 
 const allowedLayers = /^(?!roadname)(background|landcover|boundary|water|aeroway|road|rail|bridge|building|place)/;
 
+let layerRevision = 0;
+
 async function initLayer() {
+    // A layer switch or unmount can invalidate pending imports, style requests and style application.
+    const revision = ++layerRevision;
+
     if (tileLayer.value) {
         tileLayer.value.getSource()?.clear();
         map.value?.removeLayer(tileLayer.value);
@@ -201,7 +204,12 @@ async function initLayer() {
         });
 
         const url = store.theme === 'light' ? (layer.value.lightThemeUrl || layer.value.url) : layer.value.url;
-        const json = await $fetch<Record<string, any>>(store.theme === 'light' ? (layer.value.lightThemeUrl || layer.value.url) : layer.value.url);
+        const [json, { applyStyle }] = await Promise.all([
+            $fetch<Record<string, any>>(url),
+            import('~/utils/map/apply-style'),
+        ]);
+        if (revision !== layerRevision) return;
+
         json.id = url;
 
         if (json.layers) {
@@ -209,6 +217,7 @@ async function initLayer() {
         }
 
         await applyStyle(tileLayer.value, json);
+        if (revision !== layerRevision) return;
 
         map.value?.addLayer(tileLayer.value);
         attributionLayer = new TileLayer({
@@ -222,6 +231,12 @@ async function initLayer() {
     }
 
     if (layer.value.pm) {
+        const [{ applyStyle }, { layers, namedFlavor }] = await Promise.all([
+            import('~/utils/map/apply-style'),
+            import('@protomaps/basemaps'),
+        ]);
+        if (revision !== layerRevision) return;
+
         const glStyle = {
             version: 8,
             glyphs: 'https://cdn.protomaps.com/fonts/pbf/{fontstack}/{range}.pbf',
@@ -292,6 +307,7 @@ async function initLayer() {
         glStyle.layers = glStyle.layers.filter((layer: Record<string, any>) => !excludedLayers.includes(layer.id) && !excludedRegex.some(x => x.test(layer.id)));
 
         await applyStyle(tileLayer.value, glStyle);
+        if (revision !== layerRevision) return;
 
         attributionLayer = new TileLayer({
             source: new XYZ({
@@ -333,6 +349,7 @@ const vatglassesEnabled = isVatGlassesActive;
 watch([layerUrl, theme, vatglassesEnabled, transparencySettings, isLabels], initLayer);
 
 onBeforeUnmount(() => {
+    layerRevision++;
     if (tileLayer.value) {
         tileLayer.value.getSource()?.clear();
         map.value?.removeLayer(tileLayer.value);

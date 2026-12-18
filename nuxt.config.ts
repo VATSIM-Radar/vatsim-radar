@@ -94,11 +94,10 @@ export default defineNuxtConfig({
 
     experimental: {
         asyncContext: false,
-        clientFallback: false,
         ssrStreaming: false,
         writeEarlyHints: true,
-        prefetchPreloadTags: true,
         typescriptPlugin: true,
+        viteEnvironmentApi: true,
         watcher: 'builder',
         defaults: {
             nuxtLink: {
@@ -346,8 +345,6 @@ export default defineNuxtConfig({
                 'ol/TileState.js',
                 'ol-mapbox-style',
                 'ol/layer/VectorTile.js',
-                'ol/source/Vector.js',
-                'ol/layer/VectorImage.js',
                 '@protomaps/basemaps',
                 'ol/layer.js',
                 'ol/interaction/Select.js',
@@ -356,7 +353,6 @@ export default defineNuxtConfig({
                 'magvar',
                 '@turf/bearing',
                 'ol/style/Style.js',
-                'ol/style.js',
                 'ol/math.js',
                 'ol/geom.js',
                 'ol/style/Circle.js',
@@ -377,7 +373,7 @@ export default defineNuxtConfig({
         build: {
             target: ['chrome140', 'edge140', 'firefox140', 'safari15', 'ios15'],
             cssMinify: 'esbuild',
-            rollupOptions: {
+            rolldownOptions: {
                 external: [
                     'sharp',
                 ],

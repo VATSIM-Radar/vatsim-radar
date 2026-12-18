@@ -8,7 +8,7 @@ $variants: Black, ExtraBold, Bold, SemiBold, Medium, Regular, Light, ExtraLight,
         font-style: normal;
 
         font-display: swap;
-        src: url(@/assets/fonts/libre-franklin/LibreFranklin-#{$variant}.ttf);
+        src: url(@/assets/fonts/libre-franklin/LibreFranklin-#{$variant}.woff2) format('woff2');
     }
 
     @font-face {
@@ -17,7 +17,7 @@ $variants: Black, ExtraBold, Bold, SemiBold, Medium, Regular, Light, ExtraLight,
         font-style: italic;
 
         font-display: swap;
-        src: url(@/assets/fonts/libre-franklin/LibreFranklin-#{$variant}Italic.ttf);
+        src: url(@/assets/fonts/libre-franklin/LibreFranklin-#{$variant}Italic.woff2) format('woff2');
     }
 
     $weight: $weight - 100;
@@ -33,7 +33,7 @@ $variants: Bold, SemiBold, Medium, Regular, Light, ExtraLight, Thin;
         font-style: normal;
 
         font-display: swap;
-        src: url(@/assets/fonts/roboto-mono/RobotoMono-#{$variant}.ttf);
+        src: url(@/assets/fonts/roboto-mono/RobotoMono-#{$variant}.woff2) format('woff2');
     }
 
     @font-face {
@@ -42,7 +42,7 @@ $variants: Bold, SemiBold, Medium, Regular, Light, ExtraLight, Thin;
         font-style: italic;
 
         font-display: swap;
-        src: url(@/assets/fonts/roboto-mono/RobotoMono-#{$variant}Italic.ttf);
+        src: url(@/assets/fonts/roboto-mono/RobotoMono-#{$variant}Italic.woff2) format('woff2');
     }
 
     $weight: $weight - 100;
@@ -54,7 +54,7 @@ $variants: Bold, SemiBold, Medium, Regular, Light, ExtraLight, Thin;
     font-style: normal;
 
     font-display: swap;
-    src: url("@/assets/fonts/jura/Jura-Regular.ttf");
+    src: url('@/assets/fonts/jura/Jura-Regular.woff2') format('woff2');
 }
 
 @font-face {
@@ -63,7 +63,7 @@ $variants: Bold, SemiBold, Medium, Regular, Light, ExtraLight, Thin;
     font-style: normal;
 
     font-display: swap;
-    src: url("@/assets/fonts/jura/Jura-SemiBold.ttf");
+    src: url('@/assets/fonts/jura/Jura-SemiBold.woff2') format('woff2');
 }
 
 @font-face {
@@ -72,5 +72,5 @@ $variants: Bold, SemiBold, Medium, Regular, Light, ExtraLight, Thin;
     font-style: normal;
 
     font-display: swap;
-    src: url("@/assets/fonts/jura/Jura-Bold.ttf");
+    src: url('@/assets/fonts/jura/Jura-Bold.woff2') format('woff2');
 }

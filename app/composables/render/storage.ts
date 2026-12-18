@@ -27,7 +27,6 @@ import type {
     VatglassesDynamicAPIData,
     VatglassesPosition,
 } from '~/utils/server/storage';
-import { View } from 'ol';
 import { clientDB } from '~/composables/render/idb';
 import type { ClientNavigraphData } from '~/composables/render/idb';
 import { checkForWSData } from '~/composables/render/ws';
@@ -762,12 +761,6 @@ export async function setupDataFetch({ onMount, onFetch, onSuccessCallback }: {
         }
 
         store.initStatus.status = false;
-
-        new View({
-            center: [37.617633, 55.755820],
-            zoom: 2,
-            multiWorld: false,
-        });
 
         startIntervalChecks();
         onSuccessCallback?.();
