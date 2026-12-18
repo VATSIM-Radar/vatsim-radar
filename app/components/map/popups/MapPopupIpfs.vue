@@ -290,10 +290,8 @@ const secondBlocks = computed(() => {
 const hrs = ref<number | null>(0);
 const mins = ref<number | null>(0);
 const saving = ref(false);
-const validEstimate = computed(() =>
-    hrs.value !== null && Number.isInteger(hrs.value) && hrs.value >= 0 && hrs.value <= 23
-    && mins.value !== null && Number.isInteger(mins.value) && mins.value >= 0 && mins.value <= 59,
-);
+const validEstimate = computed(() => hrs.value !== null && Number.isInteger(hrs.value) && hrs.value >= 0 && hrs.value <= 23 &&
+    mins.value !== null && Number.isInteger(mins.value) && mins.value >= 0 && mins.value <= 59);
 
 async function setReadyStatus(ready: boolean) {
     saving.value = true;

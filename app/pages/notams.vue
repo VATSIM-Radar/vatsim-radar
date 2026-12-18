@@ -60,12 +60,13 @@
                 Edit
             </template>
             <div class="__info-sections">
-                <ui-input-text v-model="activeNotam.text">
+                <ui-input-text :model-value="activeNotam.text" @update:modelValue="activeNotam.text = $event ?? ''">
                     Text
                 </ui-input-text>
                 <ui-select
-                    v-model="activeNotam.type"
                     :items="[{ value: NotamType.ERROR }, { value: NotamType.WARNING }, { value: NotamType.ANNOUNCEMENT }]"
+                    :model-value="activeNotam.type"
+                    @update:modelValue="activeNotam.type = $event as NotamType"
                 >
                     Type
                 </ui-select>
