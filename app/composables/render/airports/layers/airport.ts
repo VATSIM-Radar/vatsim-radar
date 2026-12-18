@@ -1,3 +1,4 @@
+import type BaseObject from 'ol/Object.js';
 import type VectorSource from 'ol/source/Vector.js';
 import type { AirportListItem } from '~/composables/render/airports';
 import { getCurrentThemeRgbColor } from '~/composables';
@@ -40,6 +41,21 @@ function colorForAirport(airport: AirportListItem) {
 interface Facility {
     facility: number;
     atc: VatsimShortenedController[];
+}
+
+// Zoom updates recreate arrays even when their ordered controller or aircraft references are unchanged.
+function sameItems(previous: unknown[], next: unknown[]) {
+    return previous.length === next.length && next.every((item, i) => item === previous[i]);
+}
+
+function updateProperties<T extends object>(feature: BaseObject<T>, properties: Partial<T>) {
+    for (const key in properties) {
+        const previous = feature.get(key);
+        const next = properties[key];
+        if (previous === next) continue;
+        if (Array.isArray(next) && Array.isArray(previous) && sameItems(previous, next)) continue;
+        feature.set(key, next);
+    }
 }
 
 function createFacility(facilityId: number): Facility {
@@ -122,8 +138,9 @@ export function setMapAirports({ source, airports, layer }: {
             if (facility.facility === facilitiesIds.APP) return;
 
             if (existingFacility) {
-                existingFacility.setProperties({
-                    facility,
+                const previous = existingFacility.get('facility') as Facility;
+                updateProperties(existingFacility, {
+                    facility: sameItems(previous.atc, facility.atc) ? previous : facility,
                     index,
                     totalCount: facilities.length,
                 });
@@ -148,7 +165,7 @@ export function setMapAirports({ source, airports, layer }: {
         if (existingFeature) {
             const color = colorForAirport(airport);
 
-            existingFeature.setProperties({
+            updateProperties(existingFeature, {
                 color,
                 aircraftList: airport.aircraft,
                 atcLength,
@@ -198,7 +215,7 @@ export function setMapAirports({ source, airports, layer }: {
                 const key = _key as MapAircraftKeys;
                 const existingCounter = getMapFeature('airport-counter', source, `airport-${ airport.icao }-${ key }`);
                 if (existingCounter) {
-                    existingCounter.setProperties({
+                    updateProperties(existingCounter, {
                         counter: value.length,
                         aircraft: value,
                         totalCount,
@@ -238,8 +255,8 @@ export function setMapAirports({ source, airports, layer }: {
                 const existingCircleLabel = getMapFeature('airport-circle-label', source, `airport-${ airport.airport.icao }-circleLabel`);
 
                 if (existingCircle && existingCircleLabel) {
-                    existingCircle.setProperties({ atc, isTWR: false, isDuplicated, isBooked });
-                    existingCircleLabel.setProperties({
+                    updateProperties(existingCircle, { atc, isTWR: false, isDuplicated, isBooked });
+                    updateProperties(existingCircleLabel, {
                         atc,
                         isTWR: false,
                         isDuplicated,
@@ -306,8 +323,8 @@ export function setMapAirports({ source, airports, layer }: {
                     isBooked = controllers.every(x => x.isBooking);
 
                     if (existingTracon && existingTraconLabel) {
-                        existingTracon.setProperties({ atc: controllers, isTWR, isDuplicated, isBooked });
-                        existingTraconLabel.setProperties({
+                        updateProperties(existingTracon, { atc: controllers, isTWR, isDuplicated, isBooked });
+                        updateProperties(existingTraconLabel, {
                             atc: controllers,
                             isTWR,
                             isDuplicated,

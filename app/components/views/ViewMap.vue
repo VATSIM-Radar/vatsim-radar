@@ -167,6 +167,7 @@ import { Map, View } from 'ol';
 import type { MapBrowserEvent } from 'ol';
 import { Attribution } from 'ol/control.js';
 import { useStore } from '~/store';
+import { logBench } from '~/composables';
 import { setupDataFetch } from '~/composables/render/storage';
 import MapOverlays from '~/components/map/overlays/MapOverlays.vue';
 import { useMapStore } from '~/store/map';
@@ -944,6 +945,17 @@ await setupDataFetch({
         };
         map.value.on('pointerdrag', pointerDragHandler);
 
+        let finishMapRender: (() => void) | undefined;
+        const precomposeHandler = () => {
+            finishMapRender = logBench('mapRender');
+        };
+        const postcomposeHandler = () => {
+            finishMapRender?.();
+            finishMapRender = undefined;
+        };
+        map.value.on('precompose', precomposeHandler);
+        map.value.on('postcompose', postcomposeHandler);
+
         const saveData = useThrottleFn((airports: Set<string>, aircraft: Set<number>) => {
             if (!isSameSet(airports, mapStore.renderedAirports)) {
                 mapStore.renderedAirports = new Set(airports);
@@ -1038,6 +1050,8 @@ await setupDataFetch({
             popupsResizeObserver?.disconnect();
             targetElement.removeEventListener('mousedown', targetMouseDownHandler);
             currentMap.un('pointerdrag', pointerDragHandler);
+            currentMap.un('precompose', precomposeHandler);
+            currentMap.un('postcompose', postcomposeHandler);
             currentMap.un('postrender', throttlePostrenderHandler);
             currentMap.un('movestart', moveStartHandler);
             currentMap.un('moveend', moveEndHandler);

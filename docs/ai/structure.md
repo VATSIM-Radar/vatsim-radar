@@ -32,6 +32,7 @@ VATSIM Radar is a Nuxt 4 application with:
 Important root files:
 
 - `nuxt.config.ts` configures `srcDir: 'app/'`, modules, runtime config, PWA, Nitro route rules, dev port `8080`, and the Safari 15 client build target.
+- Production client chunks land in `.output/public/static/` via `app.buildAssetsDir` in `nuxt.config.ts`. Nitro server chunks live in `.output/server/chunks/`.
 - `eslint.config.mjs` extends the generated `.nuxt/eslint.config.mjs` and owns the flat ESLint configuration, including Stylistic's consolidated `list-style` rule for JavaScript/TypeScript lists and Vue's rules for template expressions; `package.json` defines the `lint:ts` and `lint` commands. Check `docs/ai/decisions.md` before migrating formatting rules.
 - `package.json` defines the main workflows: `yarn dev`, `yarn build`, `yarn lint`, `yarn typecheck`, `yarn docs:*`.
 - `.stylelintrc.cjs` owns the Stylelint preset chain and rule overrides; `package.json` defines the `stylelint` script over `app/**/*.css`, `app/**/*.scss`, and `app/**/*.vue`. Stylelint dependency versions are pinned in `package.json` and resolved in `yarn.lock`.
@@ -81,6 +82,7 @@ The app has three main runtime layers:
 PWA and browser-cache behavior:
 
 - `nuxt.config.ts` configures `@vite-pwa/nuxt` with prompted service-worker updates, periodic update checks, Workbox precaching for JS/CSS/fonts/SVG/webmanifest assets, and a `static-assets` runtime cache for other static files.
+- Production client chunks land in `.output/public/static/` via `app.buildAssetsDir` in `nuxt.config.ts`. Nitro server chunks live in `.output/server/chunks/`.
 - Production and next application images are built atomically in `.config/Dockerfile` (the Nuxt build runs inside the image). Their Kubernetes Deployments use `Recreate`, while the production HPA can scale the application to multiple identical-image pods; asset-version mismatches should therefore be traced first to browser/service-worker or edge-cache state, and then to image-tag consistency across the active pods.
 - PWA manifest `handle_links: 'not-preferred'` only controls whether an installed PWA prefers handling links to its own origin; it does not make external anchors open in new tabs. External links must use `target="_blank"` (or `window.open`) at their individual call sites.
 - `app/components/features/layout/LayoutUpdatePopup.vue` applies a pending service-worker update or reloads the page when the app reports a new version.
@@ -142,6 +144,7 @@ When adding general UI/session state, use Pinia. When adding large map/datafeed 
 
 Client performance audit entry points:
 
+- `app/components/map/settings/filters/MapFiltersDebug.vue` displays the latest `useStore().bench` durations written by `logBench()` in `app/composables/index.ts`. `mapRender` spans OpenLayers `precompose` to `postcompose` in `ViewMap.vue`, including layer drawing and decluttering. `smoothMovement` measures active interpolation and feature updates in `aircraft/smooth.ts`. `dataShort` covers compact feed conversion, filtering and indexing in `setVatsimDataStore()` in `render/storage.ts`.
 - Aircraft hot path: `app/components/map/layers/MapAircraftList.vue` throttles visibility/render updates, `app/composables/render/aircraft/index.ts` reconciles OpenLayers aircraft/line features, `app/composables/render/aircraft/style.ts` supplies the per-feature style callback, and `app/composables/render/aircraft/smooth.ts` owns the optional frame loop.
 - Live-data fan-out: `app/composables/render/storage.ts` converts compact/mandatory feeds and `app/composables/index.ts` maps `short`/`mandatory` timestamps to update callbacks; `app/composables/render/update/index.ts` rebuilds derived airport/sector state.
 - Aircraft startup tracing: `checkForData()` in `app/composables/init.ts` delegates to `useStore().getVATSIMData()` in `app/store/index.ts`, which owns compact-feed version gating and mandatory fallback. `MapAircraftList.vue` seeds `visiblePilots` from `_mandatoryData`; airport/dashboard restrictions also read `airportsList`, whose replacement triggers the same throttled visibility recalculation as live-feed updates. Country-based flight filters in `app/composables/settings/filter.ts` resolve countries through the VATSpy-backed `getAirportCountry()` in `app/composables/vatsim/airport.ts`.
@@ -160,6 +163,7 @@ Core files:
 - `app/composables/render/update/atc.ts` updates controller/ATC-derived state.
 - `app/composables/render/update/vatglasses.ts` merges VATGlasses sector ownership into render state.
 - ATIS active runways: `updateAirportAtisConfig()` in `app/composables/render/update/utils.ts` feeds combined or D/A ATIS texts to `getActiveRunways()` in `app/utils/shared/runway-detection.ts`. The parser normalizes runway lists before applying departure, arrival and common markers, with a five-word window for tentative runways and a fallback for unqualified opening lists. Its colocated tests cover ATIS phrasings from the VATSIM feed. VATGlasses uses the result to pick the active runway configuration.
+- `app/composables/render/airports/index.ts` reuses TRACON matches while airport object identities and the SimAware version stay stable after initialization. `render/update/index.ts` replaces airport objects on data rebuild. `render/airports/layers/airport.ts` compares ordered controller and aircraft references before updating OpenLayers properties.
 - Airport Approach/TRACON rendering has two fallback paths: `updateVATGlasses()` can add VG-owned controllers and mark them in `atcAddedDuringUpdate`, while `getRenderAirportsList()` uses that set to exclude controllers from SimAware TRACON matching; `setMapAirports()` renders a 50 km circle when no SimAware feature remains for an airport.
 - `app/composables/render/aircraft/*`, `airports/*`, `sectors/*`, `navigraph/*` build OpenLayers styles/features/layers for each domain.
 - `app/composables/render/aircraft/tracks.ts` builds straight arrival/departure lines and historical turn segments from QuestDB data; `app/components/map/navigraph/NavigraphRoute.vue` builds the pilot's parsed route and aircraft-to-waypoint connectors. Both families use the shared `greatCircleToOl()` helper in `app/utils/index.ts` for Turf great-circle generation, antimeridian splitting, and OpenLayers conversion.

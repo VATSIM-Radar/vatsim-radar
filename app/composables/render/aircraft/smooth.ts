@@ -11,6 +11,7 @@ import { getAircraftDynamicScale } from '~/utils/map/aircraft-scale';
 import type { Coordinate } from 'ol/coordinate.js';
 import { greatCircleToOl } from '~/utils';
 import { useMapStore } from '~/store/map';
+import { logBench } from '~/composables';
 import { ownFlight } from '~/composables/vatsim/pilots';
 import { useDataStore } from '~/composables/render/storage';
 
@@ -465,6 +466,7 @@ function frame() {
 
         if (isSmoothMovementSuspendedForLoad()) return;
 
+        const log = logBench('smoothMovement');
         const renderTime = now - computeDelay();
         const positionAmount = 1 - Math.exp(-sinceLast / POSITION_SMOOTH_MS);
         const headingAmount = 1 - Math.exp(-sinceLast / HEADING_SMOOTH_MS);
@@ -513,6 +515,7 @@ function frame() {
             updateNavigraphRouteCoordinate(cid, coordinate);
             updateNavigraphRouteFeature(properties.callsign, coordinate);
         }
+        log();
     }
     finally {
         rafId = requestAnimationFrame(frame);

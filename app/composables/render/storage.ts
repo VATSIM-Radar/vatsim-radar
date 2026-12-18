@@ -1,4 +1,5 @@
 import type { VatDataVersions } from '~/types/data';
+import { logBench } from '~/composables';
 import type { VatSpyAirport, VatSpyAPIData, VatSpyData, VatSpyDataProperties } from '~/types/data/vatspy';
 import type {
     VatsimActiveEvent,
@@ -367,6 +368,7 @@ export function useDataStore(): UseDataStore {
 
 // Short data
 export function setVatsimDataStore(_vatsimData: VatsimLiveCompactDataShort) {
+    const log = logBench('dataShort');
     const vatsimData: VatsimLiveDataShort = {
         ..._vatsimData,
         pilots: [],
@@ -500,6 +502,7 @@ export function setVatsimDataStore(_vatsimData: VatsimLiveCompactDataShort) {
     }]));
 
     data.keyedPrefiles.value = Object.fromEntries(vatsimData.prefiles.map(pilot => [pilot.cid.toString(), pilot]));
+    log();
 }
 
 export function setVatsimMandatoryData(mandatoryData: VatsimMandatoryData) {

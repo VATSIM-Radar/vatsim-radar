@@ -180,6 +180,9 @@ export const useStore = defineStore('index', {
         } as VRInitStatus,
 
         bench: {
+            mapRender: 0,
+            smoothMovement: 0,
+            dataShort: 0,
             updateAircraft: 0,
             updateRoute: 0,
             updateVG: 0,

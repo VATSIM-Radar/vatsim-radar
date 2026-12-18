@@ -90,22 +90,19 @@ export async function getSimAwareFeatures(dataStore: UseDataStore, prefix: strin
     return features;
 }
 
-export const getRenderAirportsList = async ({ airports, visibleAirports }: {
-    airports: MapAirportRender[];
-    visibleAirports: DataAirport[];
-}): Promise<DataAirport[]> => {
-    const dataStore = useDataStore();
+let matchedAirports: DataAirport[] = [];
+let matchedVersion: string | undefined;
 
+async function updateTracons(airportsArr: DataAirport[], dataStore: UseDataStore) {
+    const version = dataStore.versions.value?.simaware;
+    // Extent changes rebuild the wrappers, while live updates replace the airport objects.
+    if (version === matchedVersion && airportsArr.length === matchedAirports.length && airportsArr.every((airport, i) => airport === matchedAirports[i])) return;
+
+    const status = useStore().initStatus.simaware;
     const cached = new Set<string>();
 
     const featuresById: Record<string, AirportTraconFeature> = {};
-    let airportsArr: DataAirport[] = [];
-
-    for (const { airport } of airports) {
-        airportsArr.push(airport);
-    }
-
-    function addFeatureToAirport(sector: SimAwareDataFeature, airport: DataAirport, controller: VatsimShortenedController) {
+    function addFeatureToAirport(sector: SimAwareDataFeature, features: AirportTraconFeature[], controller: VatsimShortenedController) {
         const id = JSON.stringify(sector.properties);
 
         let existingSector = featuresById[id];
@@ -124,8 +121,7 @@ export const getRenderAirportsList = async ({ airports, visibleAirports }: {
 
             featuresById[id] = existingSector;
 
-            airport.features ??= [];
-            airport.features.push(existingSector);
+            features.push(existingSector);
         }
 
         return existingSector;
@@ -134,11 +130,14 @@ export const getRenderAirportsList = async ({ airports, visibleAirports }: {
     const facilities = useFacilitiesIds();
 
     for (const airport of airportsArr) {
-        airport.features ??= [];
+        const features: AirportTraconFeature[] = [];
 
         const arrAtc = airport.atc.filter(x => !dataStore.atcAddedDuringUpdate.value.has(x.callsign));
 
-        if (!arrAtc.length) continue;
+        if (!arrAtc.length) {
+            airport.features = features;
+            continue;
+        }
 
         const callsigns = Array.from(new Set(arrAtc.map(x => x.callsign.split(callsignSplitRegex)[0])));
 
@@ -188,9 +187,35 @@ export const getRenderAirportsList = async ({ airports, visibleAirports }: {
 
             if (itemLength < maxLength) return;
 
-            addFeatureToAirport(sector, airport, controller);
+            addFeatureToAirport(sector, features, controller);
         });
+        airport.features = features;
     }
+
+    for (const key in simawareCache) {
+        if (!cached.has(key)) delete simawareCache[key];
+    }
+
+    // Retry on the next render if IndexedDB was still being populated.
+    if (status === true || status === 'notRequired') {
+        matchedAirports = airportsArr;
+        matchedVersion = version;
+    }
+}
+
+export const getRenderAirportsList = async ({ airports, visibleAirports }: {
+    airports: MapAirportRender[];
+    visibleAirports: DataAirport[];
+}): Promise<DataAirport[]> => {
+    const dataStore = useDataStore();
+
+    let airportsArr: DataAirport[] = [];
+
+    for (const { airport } of airports) {
+        airportsArr.push(airport);
+    }
+
+    await updateTracons(airportsArr, dataStore);
 
     const visibleMap = Object.fromEntries(visibleAirports.map(x => [x.icao, x]));
 
@@ -200,10 +225,6 @@ export const getRenderAirportsList = async ({ airports, visibleAirports }: {
         airportsArr = airportsArr.filter(x => x.atc.length || x.aircraftCount || overlays.includes(x.icao));
     }
     dataStore.vatsim.parsedAirports.value = Object.fromEntries(airportsArr.map(x => [x.icao, Object.assign(x, { visible: !!visibleMap[x.icao] })]));
-
-    for (const key in simawareCache) {
-        if (!cached.has(key)) delete simawareCache[key];
-    }
 
     return airportsArr;
 };
