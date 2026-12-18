@@ -112,7 +112,7 @@
     "fast-xml-parser": "5.12.1",
     "postcss": "8.5.34",
     "postcss-html": "2.0.1",
-    "sass-embedded": "1.108.2",
+    "sass-embedded": "2.1.0",
     "stylelint": "18.2.0",
     "stylelint-config-clean-order": "10.0.0",
     "stylelint-config-html": "2.0.0",
