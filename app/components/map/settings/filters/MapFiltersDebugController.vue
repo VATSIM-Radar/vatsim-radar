@@ -8,14 +8,13 @@
                 <ui-input-text
                     :input-attrs="{ disabled: !controller.default }"
                     :model-value="controller.cid.toString()"
-                    type="number"
                     @update:modelValue="controller.cid = isNaN(+$event!) ? Date.now() : +$event!"
                 >
                     CID
                 </ui-input-text>
             </template>
             <template #col2>
-                <ui-input-text  v-model="controller.name">
+                <ui-input-text  :model-value="controller.name" @update:modelValue="controller.name = $event ?? ''">
                     Name
                 </ui-input-text>
             </template>
@@ -24,13 +23,14 @@
             <template #col1>
                 <ui-input-text
                     ref="callsign"
-                    v-model="controller.callsign"
+                    :model-value="controller.callsign"
+                    @update:modelValue="controller.callsign = $event ?? ''"
                 >
                     Callsign
                 </ui-input-text>
             </template>
             <template #col2>
-                <ui-input-text  v-model="controller.frequency">
+                <ui-input-text  :model-value="controller.frequency" @update:modelValue="controller.frequency = $event ?? ''">
                     Frequency
                 </ui-input-text>
             </template>
@@ -38,31 +38,33 @@
         <ui-columns-display>
             <template #col1>
                 <ui-select
-                    v-model="controller.facility"
                     :items="atcPositions"
+                    :model-value="controller.facility"
                     width="100%"
+                    @update:modelValue="controller.facility = $event as number"
                 >
                     Facility (optional)
                 </ui-select>
             </template>
             <template #col2>
                 <ui-select
-                    v-model="controller.rating"
                     :items="atcRatings"
+                    :model-value="controller.rating"
                     width="100%"
+                    @update:modelValue="controller.rating = $event as number"
                 >
                     Rating
                 </ui-select>
             </template>
         </ui-columns-display>
         <div class="__section-group">
-            <ui-input-text v-model="controller.text_atis![0]">
+            <ui-input-text :model-value="controller.text_atis![0]" @update:modelValue="controller.text_atis![0] = $event ?? ''">
                 ATIS Line 1
             </ui-input-text>
-            <ui-input-text v-model="controller.text_atis![1]">
+            <ui-input-text :model-value="controller.text_atis![1]" @update:modelValue="controller.text_atis![1] = $event ?? ''">
                 ATIS Line 2
             </ui-input-text>
-            <ui-input-text v-model="controller.text_atis![2]">
+            <ui-input-text :model-value="controller.text_atis![2]" @update:modelValue="controller.text_atis![2] = $event ?? ''">
                 ATIS Line 3
             </ui-input-text>
         </div>

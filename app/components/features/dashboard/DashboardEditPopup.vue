@@ -12,10 +12,11 @@
         <div class="dashboard-edit">
             <div class="dashboard-edit_top">
                 <ui-input-text
-                    v-model="payload.name"
                     :error="!!payload.name && !nameValid"
                     :max="50"
+                    :model-value="payload.name"
                     placeholder="Dashboard name"
+                    @update:modelValue="payload.name = $event ?? ''"
                 >
                     Name
                 </ui-input-text>
@@ -234,36 +235,41 @@
 
                         <div class="dashboard-edit_row">
                             <ui-input-number
-                                v-model="predictedWindow.binSize"
                                 :input-attrs="{ min: 1, max: 60, step: 1 }"
+                                :model-value="predictedWindow.binSize"
+                                @update:modelValue="predictedWindow.binSize = $event as number"
                             >
                                 Arrival interval (minutes)
                             </ui-input-number>
                             <ui-input-number
-                                v-model="predictedWindow.windowMinutes"
                                 :input-attrs="{ min: 15, max: 480, step: 15 }"
+                                :model-value="predictedWindow.windowMinutes"
+                                @update:modelValue="predictedWindow.windowMinutes = $event as number"
                             >
                                 Window range (minutes)
                             </ui-input-number>
                         </div>
                         <div class="dashboard-edit_row">
                             <ui-input-number
-                                v-model="predictedWindow.warningThreshold"
                                 :input-attrs="{ min: 0, step: 1 }"
+                                :model-value="predictedWindow.warningThreshold"
+                                @update:modelValue="predictedWindow.warningThreshold = $event as number"
                             >
                                 Caution threshold (arrivals)
                             </ui-input-number>
                             <ui-input-number
-                                v-model="predictedWindow.alertThreshold"
                                 :input-attrs="{ min: 0, step: 1 }"
+                                :model-value="predictedWindow.alertThreshold"
+                                @update:modelValue="predictedWindow.alertThreshold = $event as number"
                             >
                                 Alert threshold (arrivals)
                             </ui-input-number>
                         </div>
                         <div class="dashboard-edit_row">
                             <ui-input-number
-                                v-model="predictedWindow.yMaxOverride"
                                 :input-attrs="{ min: 0, step: 1 }"
+                                :model-value="predictedWindow.yMaxOverride"
+                                @update:modelValue="predictedWindow.yMaxOverride = $event as number"
                             >
                                 Chart Y-axis maximum (0 = automatic)
                             </ui-input-number>
@@ -547,6 +553,7 @@ function createPayload(dashboard: UserDashboard | null = null): DashboardPayload
                 mapSize: 50,
                 displayMode: 'both',
                 showMetar: true,
+                airportTrafficOnly: false,
                 showAwos: true,
                 showArrivalTracks: true,
                 openColumns: [...dashboardColumns],

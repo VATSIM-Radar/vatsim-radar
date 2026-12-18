@@ -104,7 +104,7 @@ export const settingsItemPreferences = globalComputed(() => makeSettingsItems(({
             { value: 'falseForAll', text: 'Force disable everywhere' },
         ],
         value: getSettingValue('map.preferences.hoverInteraction'),
-        onChange: value => setSettingByKey('map.preferences.hoverInteraction', value),
+        onChange: value => setSettingByKey('map.preferences.hoverInteraction', value as any),
     },
     featuredDefaultBookmarks: {
         title: 'Default to Bookmarks in Favorite',

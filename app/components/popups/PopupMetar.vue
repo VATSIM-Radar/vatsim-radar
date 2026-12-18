@@ -59,7 +59,7 @@
                     v-model="newAirport"
                     height="36px"
                     placeholder="Enter ICAO"
-                    @update:modelValue="newAirport = newAirport.toUpperCase()"
+                    @update:modelValue="newAirport = $event?.toUpperCase() ?? null"
                 />
                 <ui-button
                     :disabled="isDisabledAirport"
@@ -202,7 +202,7 @@ import UiText from '~/components/ui/text/UiText.vue';
 const store = useStore();
 const dataStore = useDataStore();
 
-const newAirport = ref('');
+const newAirport = ref<string | null>('');
 const loading = ref(false);
 
 const favorite = ref<string[]>(JSON.parse(localStorage.getItem('metar-favorite') ?? '[]'));
@@ -216,11 +216,11 @@ const cached = ref<VatsimAirportDataIcao[]>([]);
 const notams = shallowRef<Record<string, VatsimAirportDataNotam[]>>({});
 
 const isDisabledAirport = computed(() => {
-    return list.value.includes(newAirport.value) || !dataStore.vatspy.value?.data.keyAirports.realIcao[newAirport.value];
+    return !newAirport.value || list.value.includes(newAirport.value) || !dataStore.vatspy.value?.data.keyAirports.realIcao[newAirport.value];
 });
 
 function addAirport() {
-    if (isDisabledAirport.value) return;
+    if (isDisabledAirport.value || !newAirport.value) return;
 
     list.value.push(newAirport.value);
     newAirport.value = '';

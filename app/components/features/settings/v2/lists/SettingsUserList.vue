@@ -7,9 +7,10 @@
                 </template>
 
                 <ui-input-text
-                    v-model="localList.name"
+                    :model-value="localList.name"
                     placeholder="Name"
                     @change="save()"
+                    @update:modelValue="localList.name = $event ?? ''"
                 />
             </ui-setting-display>
             <ui-setting-display>
@@ -157,10 +158,10 @@
                 >
                     CID
                 </ui-input-number>
-                <ui-input-text v-model="activeEdit.name">
+                <ui-input-text :model-value="activeEdit.name" @update:modelValue="activeEdit.name = $event ?? ''">
                     Name
                 </ui-input-text>
-                <ui-input-text v-model="activeEdit.comment">
+                <ui-input-text :model-value="activeEdit.comment" @update:modelValue="activeEdit.comment = $event ?? undefined">
                     Comment
                 </ui-input-text>
             </div>
@@ -319,7 +320,7 @@ interface VatspyFilter {
 }
 
 const toImport = ref(false);
-const importedText = ref('');
+const importedText = ref<string | null>('');
 const importedList = ref<UserListUser[]>([]);
 const vatSpyImport = ref<VatspyFilter[] | null>(null);
 const copyCids = useCopyText();

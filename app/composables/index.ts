@@ -228,9 +228,10 @@ export const collapsingWithOverlay = (map: MaybeRef<Map | null>, pixel: Pixel, e
         if ([...overlay.getElement()?.classList ?? []].some(x => excludeClassNames.some(y => x.includes(y)))) return;
 
         const overlayElement = overlay.getElement();
-        if (overlayElement) {
+        const mapElement = map.getTargetElement();
+        if (overlayElement && mapElement) {
             const overlayRect = overlayElement.getBoundingClientRect();
-            const mapRect = map.getTargetElement().getBoundingClientRect();
+            const mapRect = mapElement.getBoundingClientRect();
             const overlayPixel = [
                 overlayRect.left - mapRect.left,
                 overlayRect.top - mapRect.top,

@@ -11,7 +11,7 @@
             }"
             :z-index="5"
             @close="contextMenu = null"
-            @mouseleave="!$event.relatedTarget?.closest('#teleports') && (contextMenu = null)"
+            @mouseleave="!($event.relatedTarget as HTMLDivElement)?.closest('#teleports') && (contextMenu = null)"
             @pointermove.stop
             @update:modelValue="contextMenu = null"
         >
@@ -130,7 +130,7 @@
                     :bookmark
                 />
                 <ui-button
-                    :disabled="!bookmarkName || store.bookmarks.some(x => x.name.toLowerCase() === bookmarkName.toLowerCase())"
+                    :disabled="!bookmarkName || store.bookmarks.some(x => x.name.toLowerCase() === bookmarkName?.toLowerCase())"
                     size="S"
                     @click="createBookmark"
                 >
@@ -264,10 +264,10 @@ const mapStore = useMapStore();
 const bookmarkOpen = ref(null as string | null);
 
 // TODO: refactor
-const bookmarkName = ref('');
+const bookmarkName = ref<string | null>('');
 const bookmark = ref<UserBookmark>({ zoom: 14 });
 const createBookmark = async () => {
-    await sendUserPreset(bookmarkName.value, bookmark.value, 'bookmarks', createBookmark);
+    await sendUserPreset(bookmarkName.value ?? '', bookmark.value, 'bookmarks', createBookmark);
     await store.fetchBookmarks();
     bookmarkOpen.value = null;
 };
@@ -313,7 +313,10 @@ useClickOutside({
     element: select,
     callback: el => {
         if (!isMobileOrTablet.value || !map.value || (el.target as HTMLElement)?.closest('.vbs')) return;
-        map.value!.getTargetElement().style.cursor = 'grab';
+        const targetElement = map.value!.getTargetElement();
+        if (targetElement) {
+            targetElement.style.cursor = 'grab';
+        }
         openedOverlay.value = null;
         selectFeature(false);
     },
@@ -739,7 +742,10 @@ function syncHoverInteraction() {
     hoverSelect.dispose();
     map.value.removeInteraction(hoverSelect);
     hoverSelect = undefined;
-    map.value.getTargetElement().style.cursor = 'grab';
+    const targetElement = map.value!.getTargetElement();
+    if (targetElement) {
+        targetElement.style.cursor = 'grab';
+    }
     openedOverlay.value = null;
     selectFeature(false);
 }
@@ -776,7 +782,10 @@ function createSelectHandler(type: EventType, select: Select) {
 
                         if (!select.getFeatures().getArray().length) {
                             if (map.value) {
-                                map.value!.getTargetElement().style.cursor = 'grab';
+                                const targetElement = map.value!.getTargetElement();
+                                if (targetElement) {
+                                    targetElement.style.cursor = 'grab';
+                                }
                             }
                             openedOverlay.value = null;
                             selectFeature(false);
@@ -815,22 +824,30 @@ function createSelectHandler(type: EventType, select: Select) {
                     selectFeature(feature, true);
                 }
 
-                const result = (definition as any)[(isMobileOrTablet.value && !definition.disableMobileHoverFallback) ? 'hover' : type]({
-                    feature,
-                    coordinate: arg.mapBrowserEvent.coordinate,
-                });
+                const result = arg.mapBrowserEvent
+                    ? (definition as any)[(isMobileOrTablet.value && !definition.disableMobileHoverFallback) ? 'hover' : type]({
+                        feature,
+                        coordinate: arg.mapBrowserEvent.coordinate,
+                    })
+                    : null;
 
                 tookAction = true;
 
                 if (!map.value?.getTargetElement()) return false;
 
                 if (result === false) {
-                    map.value!.getTargetElement().style.cursor = 'grab';
+                    const targetElement = map.value!.getTargetElement();
+                    if (targetElement) {
+                        targetElement.style.cursor = 'grab';
+                    }
                     return false;
                 }
 
                 if (type === 'hover') {
-                    map.value!.getTargetElement().style.cursor = 'pointer';
+                    const targetElement = map.value!.getTargetElement();
+                    if (targetElement) {
+                        targetElement.style.cursor = 'pointer';
+                    }
                 }
                 else {
                     hoverSelect?.selectFeature(feature);
@@ -904,7 +921,10 @@ function createSelectHandler(type: EventType, select: Select) {
             if (!tookAction) {
                 if (type === 'hover') {
                     if (map.value) {
-                        map.value!.getTargetElement().style.cursor = 'grab';
+                        const targetElement = map.value!.getTargetElement();
+                        if (targetElement) {
+                            targetElement.style.cursor = 'grab';
+                        }
                     }
                     select.clearSelection();
                 }
@@ -979,7 +999,7 @@ watch(map, val => {
 
     map.value?.addInteraction(rightClickSelect);
 
-    map.value?.getViewport().addEventListener('contextmenu', e => {
+    map.value?.getViewport()?.addEventListener('contextmenu', e => {
         e.preventDefault();
     });
 }, {

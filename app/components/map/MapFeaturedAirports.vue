@@ -1,8 +1,8 @@
 <template>
     <div class="__info-sections featured-airports">
         <ui-tabs
-            v-model="featuredTab"
             mobile-vertical
+            :model-value="featuredTab"
             :tabs="{
                 popular: {
                     title: 'Popular Airports',
@@ -11,6 +11,7 @@
                     title: 'Quiet Airports',
                 },
             }"
+            @update:modelValue="featuredTab = $event ?? ''"
         />
 
         <small v-if="featuredTab === 'quiet'">

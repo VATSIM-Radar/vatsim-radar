@@ -380,6 +380,7 @@ export async function updateSectorsData() {
 
     const datasets = await Promise.all(sources.map(async ({ region, url }): Promise<DatasetSector[]> => {
         try {
+            // @ts-expect-error weird responseType error
             const xml = await $fetch<string>(url, { responseType: 'text' });
             const parsed: unknown = xmlParser.parse(xml);
             const sectors = parsed && typeof parsed === 'object' && 'Sectors' in parsed && parsed.Sectors &&

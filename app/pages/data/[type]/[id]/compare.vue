@@ -13,8 +13,9 @@
                 </template>
                 <template #content>
                     <ui-radio-group
-                        v-model="showConfig"
                         :items="[{ value: 'all' }, { value: 'previous' }, { value: 'changed' }, { value: 'added' }, { value: 'removed' }]"
+                        :model-value="showConfig"
+                        @update:modelValue="showConfig = $event as 'added' | 'all' | 'changed' | 'previous' | 'removed'"
                     />
                     <ui-toggle v-model="hideUnchanged">
                         Hide unchanged

@@ -202,7 +202,7 @@ import UiSettingItem from '~/components/ui/data/UiSettingItem.vue';
 import UiLoader from '~/components/ui/data/UiLoader.vue';
 
 const store = useStore();
-const search = ref('');
+const search = ref<string | null>('');
 const route = useRoute();
 const iframe = useTemplateRef('iframe');
 const iframeLoading = ref(false);

@@ -101,7 +101,7 @@ export interface UserSettingsV2 {
         layers: {
             weather: MapWeatherLayer | null;
             layer: MapLayoutLayerWithOptions;
-            vatspySectors: MapLayoutLayerWithOptions;
+            vatspySectors: VatspySectorsSettings;
             layerLabels: boolean;
             relativeIndicator: false | Units;
             terminator: boolean;
@@ -125,6 +125,7 @@ export interface UserSettingsV2 {
         traffic: {
             showFullRoute: boolean;
             showRouteDetails: boolean;
+            showSimulator: boolean;
             toggleAircraftOverlays: boolean;
             autoShowAirportTracks: boolean;
             disableFastUpdate: boolean;

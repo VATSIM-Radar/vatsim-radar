@@ -937,10 +937,14 @@ await setupDataFetch({
         ready.value = true;
 
         const targetElement = map.value.getTargetElement();
-        targetElement.style.cursor = 'grab';
+        if (targetElement) {
+            targetElement.style.cursor = 'grab';
+        }
 
         const pointerDragHandler = () => {
-            targetElement.style.cursor = 'grabbing';
+            if (targetElement) {
+                targetElement.style.cursor = 'grabbing';
+            }
             mapStore.overlays.forEach(x => x.type !== 'pilot' || (x.data.tracked = false));
         };
         map.value.on('pointerdrag', pointerDragHandler);
@@ -1008,7 +1012,7 @@ await setupDataFetch({
                 currentMap.getView().animate({ center, duration: 300 });
             }
         };
-        targetElement.addEventListener('mousedown', targetMouseDownHandler);
+        targetElement?.addEventListener('mousedown', targetMouseDownHandler);
 
         await nextTick();
         await updateControllersRender();
@@ -1035,7 +1039,9 @@ await setupDataFetch({
         };
         const moveEndHandler = async () => {
             moving = false;
-            targetElement.style.cursor = 'grab';
+            if (targetElement) {
+                targetElement.style.cursor = 'grab';
+            }
             handleMoveEnd();
         };
 
@@ -1048,7 +1054,7 @@ await setupDataFetch({
             if (!currentMap) return;
 
             popupsResizeObserver?.disconnect();
-            targetElement.removeEventListener('mousedown', targetMouseDownHandler);
+            targetElement?.removeEventListener('mousedown', targetMouseDownHandler);
             currentMap.un('pointerdrag', pointerDragHandler);
             currentMap.un('precompose', precomposeHandler);
             currentMap.un('postcompose', postcomposeHandler);

@@ -56,7 +56,6 @@
 
                     <div
                         v-if="actionsOpen"
-                        _
                         class="dashboard-view_actions_backdrop"
                         @click="actionsOpen = false"
                     />
@@ -105,8 +104,9 @@
                         <label class="dashboard-view_actions_field">
                             <span>Enroute position override</span>
                             <ui-input-text
-                                v-model="enrouteCallsignModel"
+                                :model-value="enrouteCallsignModel"
                                 placeholder="e.g. UUWV_CTR"
+                                @update:modelValue="enrouteCallsignModel = $event ?? ''"
                             />
                         </label>
 

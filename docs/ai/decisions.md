@@ -16,6 +16,9 @@ This is the registry of non-obvious behavioral invariants and intentional tradeo
 
 ## Build Compatibility
 
+- Keep `UserSettingsV2` aligned with validated settings and defaults: VATSpy sectorization uses `VatspySectorsSettings`, independently of the map basemap type, and traffic settings include `showSimulator`.
+- For TypeScript 7 Vue model diagnostics, allow `null` in local model state where the component emits it; keep required persisted strings non-null by normalizing model updates, and use explicit model-update assertions for broader component unions where the consumer has a narrower contract. Leave unrelated type errors outside this change.
+- Configure the Vue TypeScript content mapper through `typescript.tsConfig` in `nuxt.config.ts`, so Nuxt generates the setting instead of editing `.nuxt` files directly. The mapper requires TypeScript 7.1 and a separately installed `@vue/content-mapper` package.
 - Keep local fonts in compressed WOFF2 format and reference them from `app/scss/fonts.scss`; preserve each font's existing character coverage and face mappings when replacing font assets.
 - Preserve the explicit Vite development pre-bundling list in `optimizeDeps.include`. When deduplicating, keep the first occurrence of each dependency in its original order. Use `vite.build.rolldownOptions` for Vite 8 bundler options.
 - Nuxt 5 compatibility disables Nitro auto-imports by default. Keep `experimental.nitroAutoImports` enabled while server plugins and handlers rely on global helpers such as `defineNitroPlugin` and `defineEventHandler`. Verify server startup when testing compatibility changes.
@@ -187,6 +190,7 @@ This is the registry of non-obvious behavioral invariants and intentional tradeo
 
 ## Workers And Server Configuration
 
+- IPFS off-block time updates require both hours and minutes to be present as integers in the ranges 00–23 and 00–59. Disable saving and guard the request for invalid input so cleared fields cannot be serialized as malformed times.
 - Kafka ATIS `Z` logoff times accept four-digit UTC `HHMM` with an optional trailing lowercase `z`, preserving leading zeros (`0000` and `0000z` become `00:00z`). Accept hours 00–23 and minutes 00–59; ignore invalid values, including bare `z`, without changing the cached logoff time or timestamp.
 - Confirm complex VATSIM behavior changes with the user before implementation, as required by `AGENTS.md`; a request to review Kafka/data-worker reliability authorizes inspection and local reproductions, while behavioral fixes need their scope agreed first. Do not call external APIs to infer event formats; request representative samples from the user when needed.
 - KafkaJS 2.2.4 is CommonJS: in the ESM data worker, import its default export and read `Kafka`, `CompressionTypes`, and `CompressionCodecs` from that object. Node does not expose all CommonJS properties as reliable named ESM exports, so a named `CompressionCodecs` import fails at module load time.

@@ -144,7 +144,7 @@ function hasLowerRevisionWithSameCallsign(row: QuestDBFlight, nextRow: QuestDBFl
 
 function isSimilarFlightPlan(row: QuestDBFlight, nextRow: QuestDBFlight | undefined) {
     return (
-        nextRow?.callsign === row.callsign && (
+        nextRow && nextRow?.callsign === row.callsign && (
             !!row.fpl_departure_time &&
                 !!nextRow.fpl_departure_time &&
                 (nextRow.fpl_departure_time === row.fpl_departure_time || (nextRow.fpl_departure === row.fpl_departure && nextRow.fpl_arrival === row.fpl_arrival)) &&

@@ -28,7 +28,7 @@
         </ui-select>
         <ui-button
             :disabled="!snackbarType || !snackbarText"
-            @click="[store.addNotification({ type: snackbarType!, text: snackbarText, timeout: 10000, closable: true })]"
+            @click="[store.addNotification({ type: snackbarType!, text: snackbarText!, timeout: 10000, closable: true })]"
         >
             Add notification
         </ui-button>
@@ -43,7 +43,7 @@ import UiSelect from '~/components/ui/inputs/UiSelect.vue';
 import UiButton from '~/components/ui/buttons/UiButton.vue';
 
 const snackbarType = ref<SnackbarType | null>(null);
-const snackbarText = ref('');
+const snackbarText = ref<string | null>('');
 const store = useStore();
 </script>
 

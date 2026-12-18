@@ -30,7 +30,7 @@
                         />
                         <div class="presets__row_divider"/>
                         <ui-button
-                            :disabled="presets.length >= maxPresets || !newPresetName || presets.some(x => x.name.toLowerCase() === newPresetName.toLowerCase())"
+                            :disabled="presets.length >= maxPresets || !newPresetName || presets.some(x => x.name.toLowerCase() === newPresetName?.toLowerCase())"
                             size="S"
                             type="secondary"
                             @click="createPreset"
@@ -95,9 +95,10 @@
                         <template v-if="activePreset?.id === preset.id">
                             <div class="presets__row">
                                 <ui-input-text
-                                    v-model="activePreset!.name"
+                                    :model-value="activePreset!.name"
                                     width="100%"
                                     @change="renamePreset()"
+                                    @update:modelValue="activePreset!.name = $event ?? ''"
                                 />
                                 <div v-if="!disableActions" class="presets__row_divider"/>
                                 <ui-tooltip
@@ -244,7 +245,7 @@
                         Cancel
                     </ui-button>
                     <ui-button
-                        :disabled="!copyPresetName || presets.some(x => x.name.toLowerCase() === copyPresetName.toLowerCase())"
+                        :disabled="!copyPresetName || presets.some(x => x.name.toLowerCase() === copyPresetName?.toLowerCase())"
                         @click="[copyPreset(), states.copy = false]"
                     >
                         Copy preset
@@ -405,8 +406,8 @@ const share = useCopyText();
 
 const store = useStore();
 
-const newPresetName = ref('');
-const copyPresetName = ref('');
+const newPresetName = ref<string | null>('');
+const copyPresetName = ref<string | null>('');
 const activePreset = shallowRef<UserCustomPreset | null>(null);
 // eslint-disable-next-line vue/no-setup-props-reactivity-loss
 const activeCreatePreset = ref<boolean | null>(!!props.presets.length);
@@ -434,11 +435,11 @@ const isCurrentPreset = (preset: UserCustomPreset) => {
 };
 
 const createPreset = async () => {
-    emit('create', newPresetName.value, props.selectedPreset);
+    emit('create', newPresetName.value ?? '', props.selectedPreset);
 };
 
 const copyPreset = async () => {
-    emit('create', copyPresetName.value, activePreset.value!.json);
+    emit('create', copyPresetName.value ?? '', activePreset.value!.json);
 };
 
 const exportPreset = (preset: UserCustomPreset) => {

@@ -1,12 +1,12 @@
 <template>
     <ui-range
+        :hide-labels="item.showLabels === false"
         :max="item.max"
         :max-label="item.maxLabel"
         :min="item.min"
         :min-label="item.minLabel"
         :model-value="value"
         :show-input="item.showInput"
-        :show-labels="item.showLabels"
         :step="item.step"
         @change="handleSettingChange(item, $event)"
     >

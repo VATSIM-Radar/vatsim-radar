@@ -130,12 +130,12 @@ const favoriteContent = useTemplateRef('favoriteContent');
 const addedList = computed(() => store.user?.lists.find(x => x.users.some(x => x.cid === props.cid)));
 
 // eslint-disable-next-line vue/no-setup-props-reactivity-loss
-const name = ref(props.name.split(' ').slice(0, 2).join(' '));
+const name = ref<string | null>(props.name.split(' ').slice(0, 2).join(' '));
 
 // eslint-disable-next-line vue/no-ref-object-reactivity-loss
-if (!isNaN(parseInt(name.value))) name.value = parseInt(name.value, 10).toString();
+if (!isNaN(parseInt(name.value ?? ''))) name.value = parseInt(name.value ?? '', 10).toString();
 
-const comment = ref('');
+const comment = ref<string | null>('');
 const selectedList = shallowRef<UserListLive | null>(null);
 
 onMounted(() => {
@@ -152,8 +152,8 @@ const addToList = async () => {
     const users = selectedList.value.users.slice(0).filter(x => x.cid !== props.cid);
     users.unshift({
         cid: props.cid,
-        name: name.value,
-        comment: comment.value,
+        name: name.value ?? '',
+        comment: comment.value ?? '',
         type: 'offline',
     });
 

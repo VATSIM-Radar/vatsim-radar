@@ -1,7 +1,7 @@
 <template>
     <div class="filter __info-sections">
         <ui-tabs
-            v-model="tab"
+            :model-value="tab"
             :tabs="{
                 filter: {
                     title: 'Active filter',
@@ -10,6 +10,7 @@
                     title: 'Save or share',
                 },
             }"
+            @update:modelValue="tab = $event ?? ''"
         />
 
         <template v-if="tab === 'filter'">
@@ -462,7 +463,7 @@ const atcPositions = computed<SelectItem[]>(() => Object.entries(useFacilitiesId
 const atcRatings: SelectItem[] = Object.entries(useRatingsIds()).map(([text, value]) => ({ value, text }));
 const pilotRatings: SelectItem[] = Object.entries(usePilotRatings()).map(([text, value]) => ({ value, text }));
 
-const collapsedStates = reactive({
+const collapsedStates = reactive<Record<'users' | 'airports' | 'atc' | 'flights', boolean | null>>({
     users: false,
     airports: false,
     atc: false,

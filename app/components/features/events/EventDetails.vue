@@ -190,7 +190,7 @@ const bookings = await useLazyAsyncData<Record<string, VatsimBooking[]>>(compute
 const { copy: baseCopy } = useCopyText();
 
 const app = useNuxtApp();
-const description = computed(() => parse(props.event.description));
+const description = computed(() => parse(props.event.description) as string);
 
 const organisers = computed(() => {
     if (props.event.organisers?.length) {

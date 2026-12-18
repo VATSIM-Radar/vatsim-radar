@@ -139,6 +139,8 @@ Favorite-list performance path:
 
 When adding general UI/session state, use Pinia. When adding large map/datafeed state used by render loops, check `useDataStore()` first.
 
+Vue lifecycle and scope checks are concentrated in `app/composables/index.ts`, `app/composables/map/click-outside.ts`, `app/composables/render/storage.ts`, and the airport composables. Dashboard aircraft lists and `MapMinifiedOverlays.vue` also restore a captured component scope when creating airport computations after setup.
+
 ### Map And Rendering
 
 Client performance audit entry points:
@@ -186,6 +188,7 @@ Map component groups:
 - `app/components/map/MapMobileWindow.vue`: mobile overlay window/sheet host. Featured Airports/Favorite mobile menus take priority over the active overlay bottom sheet.
 - `app/components/map/overlays/MapMinifiedOverlays.vue`: minimized overlay buttons; on touch devices the airport traffic-rate preview is triggered by long press while the same button still has the normal click-to-open handler.
 - `app/components/map/popups/*`: OpenLayers popup content.
+- `app/components/map/popups/MapPopupIpfs.vue` displays IPFS flight information and sends off-block time and ready-status updates to the pilot IPFS endpoint.
 - `app/components/popups/PopupMapInfo.vue`: shared framed popup block used by map popups and as the inner content shell for fullscreen dialogs; its title close button only updates the block `modelValue`.
 - `app/components/popups/PopupFullscreen.vue`: fullscreen modal wrapper with backdrop/escape/top-right close handling; it embeds `PopupMapInfo` for title/content/actions layout.
 - `app/components/map/layers/MapSelect.vue`: central OpenLayers hover/click/right-click selection interaction. It applies priority ordering, opens feature popups, and owns the click multiselect menu for lower-priority overlapping features such as SIGMET, VATGlasses, and Navigraph.
@@ -216,11 +219,13 @@ Reusable UI primitives are in `app/components/ui`:
 
 - `buttons/`, `inputs/`, `text/`, `data/`, plus layout wrappers such as `UiContainer` and `UiPageContainer`.
 - `app/components/ui/data/UiDataList.vue` renders keyed item content through `#item-{key}` slots; `app/components/ui/text/UiChip.vue` supplies the compact value badges used in these rows.
+- `app/components/ui/inputs/UiInputNumber.vue` wraps `UiInputText.vue` and converts input to a nullable numeric model; `UiRange.vue` embeds it when `showInput` is enabled. `SettingsComponentRange.vue` maps the settings catalog's range options to that shared slider.
 
 For new UI, prefer these primitives and existing feature/component patterns before adding new base components.
 
 ### Settings V2
 
+- `app/utils/settings/types.ts` defines `UserSettingsV2` and its deep key/value types; `app/utils/settings/validate.ts` defines persisted-value validation, and `app/composables/settings/v2/utils.ts` owns defaults and typed accessors. Compare all three when a default or settings key fails typechecking. The VATSpy sectorization choices are also declared in `items/layers/index.ts`.
 - `app/composables/settings/v2/sections.ts` assembles the shared item catalog from `items/**` and the settings page menu. The default layout reaches the catalog through `LayoutDistanceTutorial.vue` and `LayoutMigration.vue`.
 - `app/components/ui/data/UiSettingItem.vue` delegates field selection to `app/components/features/settings/v2/components/SettingsComponent.vue`. Custom components also enter through the item definitions and menu sections. `SettingsManagement.vue` embeds `MapFiltersPresets.vue`, which shares the draggable dependency with `DashboardEditPopup.vue`.
 
@@ -481,7 +486,9 @@ Available commands:
 
 - The project runtime is Docker-based; do not direct users to start it with `yarn dev`.
 - `yarn lint`: the complete lint pass; separate ESLint/stylelint runs are unnecessary.
-- `yarn typecheck`: Nuxt/Vue typecheck.
+- `yarn typecheck`: `nuxt typecheck`, currently backed by `vue-tsc` and TypeScript from `package.json`. Nuxt generates its TypeScript configuration in `.nuxt/`; `nuxt.config.ts` contributes compiler options and the Vue content mapper, and the generated Vue compiler options include the Vue Router route-block plugin. For direct TypeScript 7 checks with that mapper, `tsc` needs `--runExternalCode`; without it, imports of `.vue` files can report TS2307.
+- Nuxt's generated TypeScript `paths` maps `defu` to its package directory. With defu 6.1.7 and TypeScript 7.1 RC this selects `dist/defu.d.ts`, where TS 7 does not expose `createDefu`; mapping to `dist/defu.d.mts` succeeds in an isolated reproduction. Check the generated alias and package declarations when investigating this import.
+- `app/components/ui/inputs/UiInputText.vue` declares its model as `string | null`; check that contract when diagnosing `v-model` errors in pages such as `app/pages/settings.vue`.
 - `yarn build`: production build.
 - `yarn docs:build`: VitePress docs build.
 - `yarn test`: Node's built-in test runner (`node --test`) over `app/**/*.test.ts`. Node runs the TypeScript directly, so there is no build step; tests use `node:test` and `node:assert/strict` and sit next to the code they cover (currently `app/utils/shared/runway-detection.test.ts` for ATIS runway detection). Tested files must stay importable by plain Node: relative imports with the `.ts` extension, no Nuxt auto-imports or `~` aliases.

@@ -247,10 +247,10 @@ export function reColorSvg(svg: string, status: MapAircraftStatus, cid?: number,
 
     let iconContent = svg
         .replaceAll('\n', '')
-        .replaceAll('white', color)
-        .replaceAll('#F8F8FA', color)
-        .replaceAll('#FFFFFF', color)
-        .replaceAll('#FFF', color);
+        .replaceAll('white', color!)
+        .replaceAll('#F8F8FA', color!)
+        .replaceAll('#FFFFFF', color!)
+        .replaceAll('#FFF', color!);
 
     if (store.theme === 'light') {
         iconContent = iconContent

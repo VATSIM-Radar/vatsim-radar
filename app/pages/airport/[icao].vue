@@ -33,18 +33,20 @@
             </div>
             <div class="airport_header_section">
                 <ui-select
-                    v-model="aircraftMode"
                     :items="dashboardAircraftModes"
+                    :model-value="aircraftMode"
                     placeholder="Filter Map Aircraft"
                     width="200px"
+                    @update:modelValue="aircraftMode = $event as MapAircraftMode | null"
                 />
             </div>
             <div class="airport_header_section">
                 <ui-select
-                    v-model="mapMode"
                     :items="mapModes"
+                    :model-value="mapMode"
                     placeholder="Page Layout"
                     width="200px"
+                    @update:modelValue="mapMode = $event as MapMode | null"
                 />
             </div>
             <div class="airport_header_section">
@@ -79,8 +81,9 @@
                 >
                     <div class="airport_column__title">
                         <ui-tabs
-                            v-model="weatherTab"
+                            :model-value="weatherTab"
                             :tabs="{ metar: { title: 'METAR' }, taf: { title: 'TAF' }, awos: { title: 'AWOS' } }"
+                            @update:modelValue="weatherTab = $event ?? ''"
                         />
                     </div>
 
@@ -111,8 +114,9 @@
                 <div class="airport_column_data">
                     <div class="airport_column__title">
                         <ui-tabs
-                            v-model="airportTab"
+                            :model-value="airportTab"
                             :tabs="{ info: { title: 'Airport Info', disabled: !airportData?.airport?.vatInfo }, proc: { title: 'Procedures' } }"
+                            @update:modelValue="airportTab = $event ?? ''"
                         />
                     </div>
                     <airport-info v-if="airportTab === 'info' && airportData?.airport?.vatInfo"/>

@@ -59,8 +59,8 @@ const model = defineModel({ type: Number as PropType<null | number>, default: nu
 
 const inputValue = computed({
     get: () => model.value === null ? '' : String(model.value),
-    set: (_value: string | number) => {
-        model.value = _value === '' ? null : Number(_value);
+    set: (_value: string | number | null) => {
+        model.value = _value === '' || _value === null ? null : Number(_value);
     },
 });
 

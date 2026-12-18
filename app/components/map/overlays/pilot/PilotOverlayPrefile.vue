@@ -1,12 +1,13 @@
 <template>
     <popup-overlay
         v-model:collapsed="overlay.collapsed"
-        v-model:minified="overlay.minified"
         class="fpln"
         collapsible
         max-height="100%"
+        :minified="overlay.minified"
         model-value
         :sections="[{ key: 'plan' }]"
+        @update:minified="overlay.minified = $event as boolean"
         @update:modelValue="!$event ? mapStore.overlays = mapStore.overlays.filter(x => x.id !== overlay.id) : undefined"
     >
         <template #title>
