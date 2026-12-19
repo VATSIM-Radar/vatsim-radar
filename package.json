@@ -28,7 +28,7 @@
   },
   "dependencies": {
     "7zip-min": "3.0.3",
-    "@aws-sdk/client-s3": "3.1192.0",
+    "@aws-sdk/client-s3": "3.1193.0",
     "@nuxt/devtools": "4.3.0",
     "@nuxt/image": "2.2.1",
     "@photostructure/tz-lookup": "11.8.0",
@@ -58,7 +58,7 @@
     "chardet": "2.2.0",
     "chart.js": "4.6.3",
     "chokidar": "6.0.1",
-    "croner": "11.1.0",
+    "croner": "11.2.0",
     "deep-equal": "2.2.3",
     "dexie": "4.4.7",
     "discord.js": "14.28.1",
@@ -91,14 +91,14 @@
     "vue-bottom-sheets": "0.4.0",
     "vue-chartjs": "5.3.7",
     "vue-draggable-plus": "0.6.1",
-    "ws": "8.23.3"
+    "ws": "8.23.4"
   },
   "devDependencies": {
     "@navigraph/amdb": "1.1.4",
     "@nuxt/eslint": "1.17.0",
     "@nuxtjs/stylelint-module": "5.2.0",
     "@stylistic/eslint-plugin": "6.1.0",
-    "@stylistic/stylelint-plugin": "6.0.2",
+    "@stylistic/stylelint-plugin": "6.1.0",
     "@types/adm-zip": "0.6.0",
     "@types/better-sqlite3": "9.6.0",
     "@types/deep-equal": "1.0.4",
