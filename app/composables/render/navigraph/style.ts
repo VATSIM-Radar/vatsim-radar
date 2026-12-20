@@ -509,7 +509,7 @@ export function setNavigraphStyle(layer: VectorImageLayer | VectorLayer, map: Ma
 
                 if (properties.self) {
                     strokesCache.self[kind] ||= new Stroke({
-                        color: stroke.getColor(),
+                        color: stroke.getColor()!,
                         width: stroke.getWidth(),
                         lineDash: [4, 8],
                         lineJoin: 'round',
@@ -523,7 +523,7 @@ export function setNavigraphStyle(layer: VectorImageLayer | VectorLayer, map: Ma
 
                 if (properties.currentFlight) {
                     strokesCache.currentFlight[kind + selfSuffix] ||= new Stroke({
-                        color: stroke.getColor(),
+                        color: stroke.getColor()!,
                         width: stroke.getWidth()! + 2,
                         lineDash: stroke.getLineDash()!,
                         lineJoin: stroke.getLineJoin(),

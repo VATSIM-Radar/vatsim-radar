@@ -189,7 +189,7 @@ export function getDiscordPresence() {
                         if (!isPointInExtent([pilot.longitude, pilot.latitude], sector)) continue;
 
                         pilotsAll++;
-                        if (pilot.frequencies.some(x => frequenciesSet.has(x))) pilotsControlling++;
+                        if (pilot.frequencies.some(x => frequenciesSet.includes(x))) pilotsControlling++;
                     }
                 }
             }

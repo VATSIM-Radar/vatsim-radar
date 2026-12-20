@@ -31,7 +31,7 @@ VATSIM Radar is a Nuxt 4 application with:
 
 Important root files:
 
-- `nuxt.config.ts` configures `srcDir: 'app/'`, modules, runtime config, PWA, Nitro route rules, dev port `8080`, and the Safari 15 client build target.
+- `nuxt.config.ts` configures `srcDir: 'app/'`, modules, runtime config, PWA, Nitro route rules, dev port `8080`, the Vite development pre-bundling list (`vite.optimizeDeps.include`), and the Safari 15 client build target.
 - `eslint.config.mjs` extends the generated `.nuxt/eslint.config.mjs` and owns the flat ESLint configuration, including Stylistic's consolidated `list-style` rule for JavaScript/TypeScript lists and Vue's rules for template expressions; `package.json` defines the `lint:ts` and `lint` commands. Check `docs/ai/decisions.md` before migrating formatting rules.
 - `package.json` defines the main workflows: `yarn dev`, `yarn build`, `yarn lint`, `yarn typecheck`, `yarn docs:*`.
 - `.stylelintrc.cjs` owns the Stylelint preset chain and rule overrides; `package.json` defines the `stylelint` script over `app/**/*.css`, `app/**/*.scss`, and `app/**/*.vue`. Stylelint dependency versions are pinned in `package.json` and resolved in `yarn.lock`.
@@ -80,7 +80,8 @@ The app has three main runtime layers:
 
 PWA and browser-cache behavior:
 
-- `nuxt.config.ts` configures `@vite-pwa/nuxt` with prompted service-worker updates, periodic update checks, Workbox precaching for JS/CSS/fonts/SVG/webmanifest assets, and a `static-assets` runtime cache for other static files.
+- `nuxt.config.ts` configures `@vite-pwa/nuxt` with prompted service-worker updates, periodic update checks, Workbox precaching with `static/**/*` excluded, and a `static-assets` runtime cache for hashed build assets.
+- Production client chunks land in `.output/public/static/` via `app.buildAssetsDir` in `nuxt.config.ts`. Nitro server chunks live in `.output/server/chunks/`. For `nuxt analyze`, use `meta.json` to locate the named chunks under `<buildDir>/dist/client/_nuxt/`.
 - Production and next application images are built atomically in `.config/Dockerfile` (the Nuxt build runs inside the image). Their Kubernetes Deployments use `Recreate`, while the production HPA can scale the application to multiple identical-image pods; asset-version mismatches should therefore be traced first to browser/service-worker or edge-cache state, and then to image-tag consistency across the active pods.
 - PWA manifest `handle_links: 'not-preferred'` only controls whether an installed PWA prefers handling links to its own origin; it does not make external anchors open in new tabs. External links must use `target="_blank"` (or `window.open`) at their individual call sites.
 - `app/components/features/layout/LayoutUpdatePopup.vue` applies a pending service-worker update or reloads the page when the app reports a new version.
@@ -138,10 +139,13 @@ Favorite-list performance path:
 
 When adding general UI/session state, use Pinia. When adding large map/datafeed state used by render loops, check `useDataStore()` first.
 
+Vue lifecycle and scope checks are concentrated in `app/composables/index.ts`, `app/composables/map/click-outside.ts`, `app/composables/render/storage.ts`, and the airport composables. Dashboard aircraft lists and `MapMinifiedOverlays.vue` also restore a captured component scope when creating airport computations after setup.
+
 ### Map And Rendering
 
 Client performance audit entry points:
 
+- `app/components/map/settings/filters/MapFiltersDebug.vue` displays the latest `useStore().bench` durations written by `logBench()` in `app/composables/index.ts`. `mapRender` spans OpenLayers `precompose` to `postcompose` in `ViewMap.vue`, including layer drawing and decluttering. `smoothMovement` measures active interpolation and feature updates in `aircraft/smooth.ts`. `dataShort` covers compact feed conversion, filtering and indexing in `setVatsimDataStore()` in `render/storage.ts`.
 - Aircraft hot path: `app/components/map/layers/MapAircraftList.vue` throttles visibility/render updates, `app/composables/render/aircraft/index.ts` reconciles OpenLayers aircraft/line features, `app/composables/render/aircraft/style.ts` supplies the per-feature style callback, and `app/composables/render/aircraft/smooth.ts` owns the optional frame loop.
 - Live-data fan-out: `app/composables/render/storage.ts` converts compact/mandatory feeds and `app/composables/index.ts` maps `short`/`mandatory` timestamps to update callbacks; `app/composables/render/update/index.ts` rebuilds derived airport/sector state.
 - Aircraft startup tracing: `checkForData()` in `app/composables/init.ts` delegates to `useStore().getVATSIMData()` in `app/store/index.ts`, which owns compact-feed version gating and mandatory fallback. `MapAircraftList.vue` seeds `visiblePilots` from `_mandatoryData`; airport/dashboard restrictions also read `airportsList`, whose replacement triggers the same throttled visibility recalculation as live-feed updates. Country-based flight filters in `app/composables/settings/filter.ts` resolve countries through the VATSpy-backed `getAirportCountry()` in `app/composables/vatsim/airport.ts`.
@@ -160,6 +164,7 @@ Core files:
 - `app/composables/render/update/atc.ts` updates controller/ATC-derived state.
 - `app/composables/render/update/vatglasses.ts` merges VATGlasses sector ownership into render state.
 - ATIS active runways: `updateAirportAtisConfig()` in `app/composables/render/update/utils.ts` feeds combined or D/A ATIS texts to `getActiveRunways()` in `app/utils/shared/runway-detection.ts`. The parser normalizes runway lists before applying departure, arrival and common markers, with a five-word window for tentative runways and a fallback for unqualified opening lists. Its colocated tests cover ATIS phrasings from the VATSIM feed. VATGlasses uses the result to pick the active runway configuration.
+- `app/composables/render/airports/index.ts` reuses TRACON matches while airport object identities and the SimAware version stay stable after initialization. `render/update/index.ts` replaces airport objects on data rebuild. `render/airports/layers/airport.ts` compares ordered controller and aircraft references before updating OpenLayers properties.
 - Airport Approach/TRACON rendering has two fallback paths: `updateVATGlasses()` can add VG-owned controllers and mark them in `atcAddedDuringUpdate`, while `getRenderAirportsList()` uses that set to exclude controllers from SimAware TRACON matching; `setMapAirports()` renders a 50 km circle when no SimAware feature remains for an airport.
 - `app/composables/render/aircraft/*`, `airports/*`, `sectors/*`, `navigraph/*` build OpenLayers styles/features/layers for each domain.
 - `app/composables/render/aircraft/tracks.ts` builds straight arrival/departure lines and historical turn segments from QuestDB data; `app/components/map/navigraph/NavigraphRoute.vue` builds the pilot's parsed route and aircraft-to-waypoint connectors. Both families use the shared `greatCircleToOl()` helper in `app/utils/index.ts` for Turf great-circle generation, antimeridian splitting, and OpenLayers conversion.
@@ -177,12 +182,13 @@ Core files:
 Map component groups:
 
 - `app/components/map/layers/*`: layer-level map UI and rendered layer components.
-  - `app/components/map/layers/MapLayer.vue`: base raster/vector tile layer selection, Protomaps styling, attribution layer setup, and tile source cleanup.
+  - `app/components/map/layers/MapLayer.vue`: base raster/vector tile layer selection, Protomaps styling, attribution layer setup, and tile source cleanup. Vector layers load the Mapbox style API through `app/utils/map/apply-style.ts`.
 - `app/components/map/overlays/*`: draggable/minified overlays for pilots, airports, ATC, etc.
 - `app/components/map/MapHtmlOverlay.vue`: shared OpenLayers HTML overlay wrapper. On mobile, non-persistent interactive popups render as bottom sheets; persistent coordinate overlays still use OpenLayers positioning.
 - `app/components/map/MapMobileWindow.vue`: mobile overlay window/sheet host. Featured Airports/Favorite mobile menus take priority over the active overlay bottom sheet.
 - `app/components/map/overlays/MapMinifiedOverlays.vue`: minimized overlay buttons; on touch devices the airport traffic-rate preview is triggered by long press while the same button still has the normal click-to-open handler.
 - `app/components/map/popups/*`: OpenLayers popup content.
+- `app/components/map/popups/MapPopupIpfs.vue` displays IPFS flight information and sends off-block time and ready-status updates to the pilot IPFS endpoint.
 - `app/components/popups/PopupMapInfo.vue`: shared framed popup block used by map popups and as the inner content shell for fullscreen dialogs; its title close button only updates the block `modelValue`.
 - `app/components/popups/PopupFullscreen.vue`: fullscreen modal wrapper with backdrop/escape/top-right close handling; it embeds `PopupMapInfo` for title/content/actions layout.
 - `app/components/map/layers/MapSelect.vue`: central OpenLayers hover/click/right-click selection interaction. It applies priority ordering, opens feature popups, and owns the click multiselect menu for lower-priority overlapping features such as SIGMET, VATGlasses, and Navigraph.
@@ -213,8 +219,15 @@ Reusable UI primitives are in `app/components/ui`:
 
 - `buttons/`, `inputs/`, `text/`, `data/`, plus layout wrappers such as `UiContainer` and `UiPageContainer`.
 - `app/components/ui/data/UiDataList.vue` renders keyed item content through `#item-{key}` slots; `app/components/ui/text/UiChip.vue` supplies the compact value badges used in these rows.
+- `app/components/ui/inputs/UiInputNumber.vue` wraps `UiInputText.vue` and converts input to a nullable numeric model; `UiRange.vue` embeds it when `showInput` is enabled. `SettingsComponentRange.vue` maps the settings catalog's range options to that shared slider.
 
 For new UI, prefer these primitives and existing feature/component patterns before adding new base components.
+
+### Settings V2
+
+- `app/utils/settings/types.ts` defines `UserSettingsV2` and its deep key/value types; `app/utils/settings/validate.ts` defines persisted-value validation, and `app/composables/settings/v2/utils.ts` owns defaults and typed accessors. Compare all three when a default or settings key fails typechecking. The VATSpy sectorization choices are also declared in `items/layers/index.ts`.
+- `app/composables/settings/v2/sections.ts` assembles the shared item catalog from `items/**` and the settings page menu. The default layout reaches the catalog through `LayoutDistanceTutorial.vue` and `LayoutMigration.vue`.
+- `app/components/ui/data/UiSettingItem.vue` delegates field selection to `app/components/features/settings/v2/components/SettingsComponent.vue`. Custom components also enter through the item definitions and menu sections. `SettingsManagement.vue` embeds `MapFiltersPresets.vue`, which shares the draggable dependency with `DashboardEditPopup.vue`.
 
 ### Color System
 
@@ -371,7 +384,7 @@ Custom Nuxt modules:
 - `modules/index.ts` aliases VueUse `useStorage` as `useStorageLocal`.
 - `modules/icons.ts` processes SVG/PNG assets with Sharp/SVGO, generates public aircraft icons, and writes `.nuxt/radar/icons.ts`.
 - `modules/airline-logos.ts` reads `app/data/airline-logo-overrides.json` and fetches airline logos from AirHex during `yarn dev`/`yarn build`, writing optimized PNGs into `public/logos/{CODE}.png` and exporting an `airlineLogos` Set consumed by `../../app/utils/shared/images.ts`.
-- `modules/styles.ts` generates SCSS color variables and `.nuxt/radar/colors.ts` imports from `app/utils/colors.ts`.
+- `modules/styles.ts` generates SCSS color variables, the `varToRgba` helper, and `.nuxt/radar/colors.ts` imports from `app/utils/colors.ts`. Check `vite.css.preprocessorOptions.scss` and `vite.build.cssMinify` in `nuxt.config.ts` for how those styles enter the production build.
 
 Assets:
 
@@ -380,7 +393,7 @@ Assets:
 - `public/logos/**`: generated airline logo PNGs, committed so production builds need no external image CDN.
 - `public/flags/**`: country flag PNGs downloaded via `yarn fetch:flags` (`scripts/fetch-flags.ts`), also committed.
 - `public/icons/**`: public map icons and compressed/generated variants.
-- `app/assets/fonts/**` and `app/scss/**`: fonts and global style variables.
+- `app/assets/fonts/**` stores local WOFF2 fonts; `app/scss/fonts.scss` declares their faces and is loaded by `app/layouts/default.vue`. `app/scss/**` also holds global style variables.
 - `app/data/`: local data directory placeholder; `airline-logo-overrides.json` here is an exception to the `app/data` scan exclusion because the logos module reads it explicitly.
 
 Do not hand-edit generated files under `.nuxt` or public generated icon outputs unless the generation pipeline is also updated.
@@ -473,7 +486,9 @@ Available commands:
 
 - The project runtime is Docker-based; do not direct users to start it with `yarn dev`.
 - `yarn lint`: the complete lint pass; separate ESLint/stylelint runs are unnecessary.
-- `yarn typecheck`: Nuxt/Vue typecheck.
+- `yarn typecheck`: `nuxt typecheck`, currently backed by `vue-tsc` and TypeScript from `package.json`. Nuxt generates its TypeScript configuration in `.nuxt/`; `nuxt.config.ts` contributes compiler options and the Vue content mapper, and the generated Vue compiler options include the Vue Router route-block plugin. For direct TypeScript 7 checks with that mapper, `tsc` needs `--runExternalCode`; without it, imports of `.vue` files can report TS2307.
+- Nuxt's generated TypeScript `paths` maps `defu` to its package directory. With defu 6.1.7 and TypeScript 7.1 RC this selects `dist/defu.d.ts`, where TS 7 does not expose `createDefu`; mapping to `dist/defu.d.mts` succeeds in an isolated reproduction. Check the generated alias and package declarations when investigating this import.
+- `app/components/ui/inputs/UiInputText.vue` declares its model as `string | null`; check that contract when diagnosing `v-model` errors in pages such as `app/pages/settings.vue`.
 - `yarn build`: production build.
 - `yarn docs:build`: VitePress docs build.
 - `yarn test`: Node's built-in test runner (`node --test`) over `app/**/*.test.ts`. Node runs the TypeScript directly, so there is no build step; tests use `node:test` and `node:assert/strict` and sit next to the code they cover (currently `app/utils/shared/runway-detection.test.ts` for ATIS runway detection). Tested files must stay importable by plain Node: relative imports with the `.ts` extension, no Nuxt auto-imports or `~` aliases.

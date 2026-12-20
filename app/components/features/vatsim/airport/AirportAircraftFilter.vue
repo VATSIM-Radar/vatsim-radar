@@ -11,9 +11,10 @@
             Filter ground aircraft
         </template>
         <ui-radio-group
-            v-model="aircraftGroundMode"
             class="airport__ground-toggles"
             :items="aircraftGroundSelects"
+            :model-value="aircraftGroundMode"
+            @update:modelValue="aircraftGroundMode = $event as AircraftGroundMode"
         />
     </popup-aside>
 </template>

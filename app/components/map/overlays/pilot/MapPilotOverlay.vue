@@ -2,11 +2,11 @@
     <popup-overlay
         v-if="overlay?.data?.pilot"
         v-model:collapsed="overlay.collapsed"
-        v-model:minified="overlay.minified"
         class="pilot"
         collapsible
         :header-actions="store.config.airports ? ['sticky'] : ['sticky', 'track']"
         max-height="100%"
+        :minified="overlay.minified"
         model-value
         :style="{ '--percent': `${ pilot.toGoPercent ?? 0 }%`, '--status-color': radarColors[getStatus.color] }"
         :tabs="{
@@ -29,6 +29,7 @@
             },
         }"
         @collapsedSection="$event.key === 'achievements' ? (collapsedAchievements = $event.value) : $event.key === 'ipfs' ? (collapsedViff = $event.value) : $event.key === 'photo' ? (collapsedPhoto = $event.value) : undefined"
+        @update:minified="overlay.minified = $event as boolean"
         @update:modelValue="!$event ? [store.user && pilot.cid === ownFlight?.cid && (mapStore.closedOwnOverlay = true), mapStore.overlays = mapStore.overlays.filter(x => x.id !== overlay.id)] : undefined"
     >
         <template #title>
@@ -53,7 +54,7 @@
                     class="pilot_header_line"
                 />
             </div>
-            <popup-achievement v-model="selectedAchievement"/>
+            <popup-achievement :model-value="selectedAchievement" @update:modelValue="selectedAchievement = $event as VatsimAchievementUser | null"/>
         </template>
         <template #action-sticky>
             <map-overlay-pin-icon :overlay="overlay"/>
@@ -101,7 +102,6 @@
                 :ctaf="ctafFrequency"
                 :is-offline="isOffline"
                 :pilot
-                @viewRoute="viewRoute()"
             />
         </template>
         <template
@@ -117,7 +117,6 @@
                 <img
                     :alt="props.overlay.data.photo.photographer"
                     decoding="async"
-                    importance="low"
                     referrerpolicy="origin-when-cross-origin"
                     :src="(props.overlay.data.photo.thumbnail_large ?? props.overlay.data.photo.thumbnail).src"
                 >

@@ -124,7 +124,7 @@ const bookingsLocalTimezone = useSettingValueFromFunc('appearance.bookingsLocalT
 
 const timelineUtc = ref(false);
 const sortMode: Ref<'airport' | 'date'> = ref('date');
-const presetHours = ref(4);
+const presetHours = ref<number | null>(4);
 const currentDateRange: Ref<'today' | 'todayTomorrow' | 'today7Days' | 'custom'> = ref('custom');
 
 const fetchStart = ref(initialStart);
@@ -135,7 +135,7 @@ const dateRange: Reactive<DateRange> = reactive({
     to: new Date(initialEnd),
 });
 
-const searchString = ref('');
+const searchString = ref<string | null>('');
 
 const queryParams = computed(() => ({
     starting: Math.min(fetchStart.value.getTime(), dateRange.from.getTime()),
@@ -247,7 +247,7 @@ function makeBookingTimelineEntries() {
 function sortData() {
     return (data.value ?? [])
         .filter(x => {
-            if (searchString.value.length === 0) return true;
+            if (!searchString.value) return true;
             const lowerSearch = searchString.value.toLowerCase();
             const callsign = x.atc.callsign.toLowerCase();
             return callsign.includes(lowerSearch);

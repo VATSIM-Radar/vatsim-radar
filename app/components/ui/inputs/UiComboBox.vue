@@ -1,13 +1,14 @@
 <template>
     <div class="filter-box">
         <ui-input-text
-            v-model:focused="focused"
+            :focused="focused"
             :input-type="inputType ?? isNumber ? 'number' : 'text'"
             :model-value="(!focused && model.length) ? model.join(', ') : receivedValue"
             :placeholder
             @appendClick="[(focused = !focused), emit('appendClick', $event)]"
             @change="updateModel(receivedValue)"
             @prependClick="emit('prependClick', $event)"
+            @update:focused="focused = $event as boolean"
             @update:modelValue="!focused ? undefined : (receivedValue = typeof $event === 'string' ? $event.toUpperCase() : ($event ?? ''))"
         >
             <slot/>

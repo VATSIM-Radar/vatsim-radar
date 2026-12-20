@@ -325,8 +325,8 @@ export function getColorByKey<K extends SettingsKeysWithDefault>(path: K) {
     const settingsStore = useSettingsStore();
 
     return getSettingValue(
-        () => getSettingByKey(settingsStore.settings, colorPath) ?? getSettingByKey(settingsStore.settings, path),
-        settingsDefaultValues[path],
+        () => getSettingByKey<any>(settingsStore.settings, colorPath) ?? getSettingByKey<any>(settingsStore.settings, path!),
+        settingsDefaultValues[path!],
     );
 }
 
@@ -349,7 +349,7 @@ export function getSettingValue(setting: SettingsKeysWithDefault | (() => unknow
 
     return computed(() => {
         if (typeof setting === 'string') {
-            const val = getSettingByKey(settingsStore.settings, setting);
+            const val = getSettingByKey<any>(settingsStore.settings, setting);
             return {
                 value: val === undefined ? settingsDefaultValues[setting] : val,
                 isSet: val !== undefined && val !== settingsDefaultValues[setting],
@@ -378,11 +378,11 @@ export function useSettingValueFromFunc(setting: SettingsKeysWithDefault | (() =
 export function getKeyedValueFromSettings<K extends SettingsKeysWithDefault, V = DeepValueOfSetting<UserSettingsV2, any>>(setting: K, noDefault: true): V | undefined;
 export function getKeyedValueFromSettings<K extends SettingsKeysWithDefault, V = DeepValueOfSetting<UserSettingsV2, any>>(setting: K, noDefault?: false): V;
 export function getKeyedValueFromSettings<K extends SettingsKeysWithDefault, V = DeepValueOfSetting<UserSettingsV2, any>>(setting: K, noDefault = false): V | undefined {
-    const settingValue = getSettingByKey(useSettingsStore().settings, setting);
+    const settingValue = getSettingByKey<any>(useSettingsStore().settings, setting);
 
     if (noDefault && settingValue === undefined) return settingValue;
 
-    return (settingValue === undefined ? settingsDefaultValues[setting] : settingValue);
+    return (settingValue === undefined ? settingsDefaultValues[setting] : settingValue!);
 }
 
 let store: ReturnType<typeof useStore>;

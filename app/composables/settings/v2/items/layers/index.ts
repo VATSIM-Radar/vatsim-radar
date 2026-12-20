@@ -1,7 +1,7 @@
 import type { Units } from 'ol/control/ScaleLine.js';
 import { getSettingValue, makeSettingsItems, setSettingByKey } from '~/composables/settings/v2/utils';
 import type { MapLayoutLayerWithOptions, MapWeatherLayer } from '~/types/map';
-import type { UserSettingsV2 } from '~/utils/settings/types';
+import type { UserSettingsV2, VatspySectorsSettings } from '~/utils/settings/types';
 import { isProductionMode } from '~/utils/shared';
 import SettingsDistanceTutorial from '~/components/features/settings/v2/misc/SettingsDistanceTutorial.vue';
 
@@ -80,7 +80,7 @@ export const settingsItemLayers = globalComputed(() => makeSettingsItems(({ stor
             { value: 'allLabels', text: 'All boundaries and their labels', hint: 'Reduces performance' },
         ],
         value: getSettingValue('map.layers.vatspySectors'),
-        onChange: value => setSettingByKey('map.layers.vatspySectors', value as MapLayoutLayerWithOptions),
+        onChange: value => setSettingByKey('map.layers.vatspySectors', value as VatspySectorsSettings),
     },
     layerLabels: {
         title: 'Show labels',

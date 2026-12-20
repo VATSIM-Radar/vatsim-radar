@@ -4,10 +4,11 @@
             OE integration test
         </template>
         <ui-radio-group
-            v-model="airports"
             class="oe-test_inputs"
             :items="selects"
+            :model-value="airports"
             two-cols
+            @update:modelValue="airports = $event as IframeVariants"
         /><br>
         <iframe
             class="oe-test_iframe"

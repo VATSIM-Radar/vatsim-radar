@@ -45,7 +45,7 @@
                 </div>
             </div>
         </div>
-        <popup-achievement v-model="selectedAchievement"/>
+        <popup-achievement :model-value="selectedAchievement" @update:modelValue="selectedAchievement = $event as VatsimAchievementList | null"/>
     </ui-page-container>
 </template>
 

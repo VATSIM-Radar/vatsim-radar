@@ -1,6 +1,10 @@
 <template>
     <div class="layers __info-sections">
-        <ui-tabs v-model="tab" :tabs="{ layers: { title: 'Layers' }, navigraph: { title: 'Navigraph' } }"/>
+        <ui-tabs
+            :model-value="tab"
+            :tabs="{ layers: { title: 'Layers' }, navigraph: { title: 'Navigraph' } }"
+            @update:modelValue="tab = $event ?? ''"
+        />
 
         <template v-if="tab === 'layers'">
             <ui-columns-display align-items="flex-start">

@@ -7,15 +7,15 @@
             <template #col1>
                 <ui-input-text
                     :input-attrs="{ disabled: !booking.default }"
+                    input-type="number"
                     :model-value="booking.atc.cid.toString()"
-                    type="number"
                     @update:modelValue="booking.atc.cid = isNaN(+$event!) ? Date.now() : +$event!"
                 >
                     CID
                 </ui-input-text>
             </template>
             <template #col2>
-                <ui-input-text  v-model="booking.atc.name">
+                <ui-input-text  :model-value="booking.atc.name" @update:modelValue="booking.atc.name = $event ?? ''">
                     Name
                 </ui-input-text>
             </template>
@@ -24,23 +24,26 @@
             <template #col1>
                 <ui-input-text
                     ref="callsign"
-                    v-model="booking.atc.callsign"
+                    :model-value="booking.atc.callsign"
+                    @update:modelValue="booking.atc.callsign = $event ?? ''"
                 >
                     Callsign
                 </ui-input-text>
             </template>
             <template #col2>
                 <ui-select
-                    v-model="booking.atc.facility"
                     :items="atcPositions"
+                    :model-value="booking.atc.facility"
                     width="100%"
+                    @update:modelValue="booking.atc.facility = $event as number"
                 >
                     Facility (optional)
                 </ui-select>
                 <ui-select
-                    v-model="booking.atc.rating"
                     :items="atcRatings"
+                    :model-value="booking.atc.rating"
                     width="100%"
+                    @update:modelValue="booking.atc.rating = $event as number"
                 >
                     Rating
                 </ui-select>

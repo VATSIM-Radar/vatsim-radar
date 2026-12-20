@@ -1,8 +1,9 @@
 <template>
     <div class="favorite __info-sections">
         <ui-tabs
-            v-model="tab"
+            :model-value="tab"
             :tabs="{ friends: { title: 'Friends', disabled: !store.friends.length }, bookmarks: { title: 'Bookmarks', disabled: !store.bookmarks.length } }"
+            @update:modelValue="tab = $event ?? ''"
         />
 
         <settings-favorite-users

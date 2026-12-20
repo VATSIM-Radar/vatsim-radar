@@ -247,10 +247,10 @@ export function reColorSvg(svg: string, status: MapAircraftStatus, cid?: number,
 
     let iconContent = svg
         .replaceAll('\n', '')
-        .replaceAll('white', color)
-        .replaceAll('#F8F8FA', color)
-        .replaceAll('#FFFFFF', color)
-        .replaceAll('#FFF', color);
+        .replaceAll('white', color!)
+        .replaceAll('#F8F8FA', color!)
+        .replaceAll('#FFFFFF', color!)
+        .replaceAll('#FFF', color!);
 
     if (store.theme === 'light') {
         iconContent = iconContent
@@ -309,15 +309,19 @@ export async function fetchAircraftPngIcon(src: string) {
     return new Promise<HTMLImageElement>((resolve, reject) => {
         const img = new Image();
 
+        const cleanup = () => {
+            img.onload = null;
+            img.onerror = null;
+        };
+
         img.onload = () => {
+            cleanup();
             resolve(img);
         };
-
         img.onerror = () => {
+            cleanup();
             reject(new Error(`Failed to load aircraft png icon: ${ src }`));
-            return;
         };
-
         img.src = src;
     });
 }

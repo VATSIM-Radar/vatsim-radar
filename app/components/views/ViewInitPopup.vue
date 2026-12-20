@@ -1,7 +1,7 @@
 <template>
     <popup-fullscreen
         disabled
-        :model-value="showInitPopup"
+        :model-value="!!showInitPopup"
         width="600px"
     >
         <template #title>

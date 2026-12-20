@@ -26,8 +26,9 @@
                     </ui-text>
 
                     <ui-radio-group
-                        v-model="localDecision"
                         :items="radioItems"
+                        :model-value="localDecision"
+                        @update:modelValue="localDecision = $event as number | 'all' | 'new' | 'skip' | null"
                     />
                 </template>
                 <template v-if="showMapSettings" #col2>
@@ -40,8 +41,9 @@
                     </ui-text>
 
                     <ui-radio-group
-                        v-model="mapDecision"
                         :items="radioItems"
+                        :model-value="mapDecision"
+                        @update:modelValue="mapDecision = $event as number | 'all' | 'new' | 'skip' | null"
                     />
                 </template>
             </ui-columns-display>

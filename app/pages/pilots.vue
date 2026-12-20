@@ -26,15 +26,16 @@
                 v-if="store.user?.isSup"
                 class="pilots_settings"
             >
-                <ui-input-text v-model="militaryRegex">
+                <ui-input-text :model-value="militaryRegex" @update:modelValue="militaryRegex = $event ?? ''">
                     Remarks RegEx (i)
                 </ui-input-text>
-                <ui-input-number v-model="militaryGS">
+                <ui-input-number :model-value="militaryGS" @update:modelValue="militaryGS = $event as number">
                     Ground speed is more than and not CONC
                 </ui-input-number>
                 <ui-input-text
-                    v-model="militaryAircraft"
+                    :model-value="militaryAircraft"
                     placeholder="For example, su21|mi8"
+                    @update:modelValue="militaryAircraft = $event ?? ''"
                 >
                     Military aircraft RegEx (i)
                 </ui-input-text>

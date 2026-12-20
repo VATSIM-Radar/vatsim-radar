@@ -42,9 +42,10 @@
             </ui-text>
             <ui-input-number
                 v-if="showInput"
-                v-model="model"
                 class="range_slider_number"
                 :input-attrs="{ min, max }"
+                :model-value="model"
+                @update:modelValue="model = $event as number"
             />
         </div>
     </div>

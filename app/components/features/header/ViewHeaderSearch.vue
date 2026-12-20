@@ -130,7 +130,6 @@
                         <template v-if="!collapsedData.atc">
                             <vatsim-controllers-list
                                 :controllers=" searchResults.atc.slice(0, searchLimit)"
-                                is-button
                                 max-height="auto"
                                 show-facility
                                 small
@@ -162,7 +161,7 @@ import type { ShallowRef } from 'vue';
 import type { Map } from 'ol';
 
 const opened = ref(false);
-const search = ref('');
+const search = ref<string | null>('');
 const exactAirportsMatch = ref(false);
 
 const store = useStore();
@@ -225,7 +224,7 @@ watch([search, opened], async ([val]) => {
     await sleep(300);
     if (search.value !== val) return;
 
-    val = val.trim().toUpperCase();
+    val = (val ?? '').trim().toUpperCase();
 
     if (!val) {
         searchResults.value = {

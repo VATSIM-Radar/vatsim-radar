@@ -72,13 +72,15 @@
                             @update:modelValue="newUser.cid = (isNaN(parseInt($event!, 10)) || parseInt($event!, 10) < 1) ? 0 : +parseInt($event!, 10)"
                         />
                         <ui-input-text
-                            v-model="newUser.name"
+                            :model-value="newUser.name"
                             placeholder="Name"
+                            @update:modelValue="newUser.name = $event ?? ''"
                         />
                     </div>
                     <ui-input-text
-                        v-model="newUser.comment"
+                        :model-value="newUser.comment"
                         placeholder="Comment"
+                        @update:modelValue="newUser.comment = $event ?? undefined"
                     />
                     <ui-button
                         :disabled="!newUser.cid || !newUser.name || store.lists.some(x => x.users.some(x => x.cid === newUser.cid))"
@@ -358,7 +360,7 @@ interface VatspyFilter {
 
 const toDelete = ref(false);
 const toImport = ref(false);
-const importedText = ref('');
+const importedText = ref<string | null>('');
 const importedList = ref<UserListUser[]>([]);
 const vatSpyImport = ref<VatspyFilter[] | null>(null);
 const toClear = ref(false);

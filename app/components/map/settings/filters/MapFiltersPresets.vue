@@ -30,7 +30,7 @@
                         />
                         <div class="presets__row_divider"/>
                         <ui-button
-                            :disabled="presets.length >= maxPresets || !newPresetName || presets.some(x => x.name.toLowerCase() === newPresetName.toLowerCase())"
+                            :disabled="presets.length >= maxPresets || !newPresetName || presets.some(x => x.name.toLowerCase() === newPresetName?.toLowerCase())"
                             size="S"
                             type="secondary"
                             @click="createPreset"
@@ -95,9 +95,10 @@
                         <template v-if="activePreset?.id === preset.id">
                             <div class="presets__row">
                                 <ui-input-text
-                                    v-model="activePreset!.name"
+                                    :model-value="activePreset!.name"
                                     width="100%"
                                     @change="renamePreset()"
+                                    @update:modelValue="activePreset!.name = $event ?? ''"
                                 />
                                 <div v-if="!disableActions" class="presets__row_divider"/>
                                 <ui-tooltip
@@ -244,7 +245,7 @@
                         Cancel
                     </ui-button>
                     <ui-button
-                        :disabled="!copyPresetName || presets.some(x => x.name.toLowerCase() === copyPresetName.toLowerCase())"
+                        :disabled="!copyPresetName || presets.some(x => x.name.toLowerCase() === copyPresetName?.toLowerCase())"
                         @click="[copyPreset(), states.copy = false]"
                     >
                         Copy preset
@@ -316,7 +317,6 @@ import type { UserPreset } from '#prisma';
 import { useStore } from '~/store';
 import UiToggle from '~/components/ui/inputs/UiToggle.vue';
 import equal from 'deep-equal';
-import { VueDraggable } from 'vue-draggable-plus';
 import PopupFullscreen from '~/components/popups/PopupFullscreen.vue';
 import UiNotification from '~/components/ui/data/UiNotification.vue';
 import { vatsimAuth } from '../../../../composables/vatsim/auth';
@@ -386,6 +386,8 @@ const emit = defineEmits({
 
 defineSlots<{ title: () => any; data: (settings: { preset: UserCustomPreset['json']; id?: number }) => any }>();
 
+const VueDraggable = defineAsyncComponent(() => import('vue-draggable-plus').then(module => module.VueDraggable));
+
 // eslint-disable-next-line vue/no-setup-props-reactivity-loss
 const localPresets = shallowRef(props.presets);
 
@@ -404,8 +406,8 @@ const share = useCopyText();
 
 const store = useStore();
 
-const newPresetName = ref('');
-const copyPresetName = ref('');
+const newPresetName = ref<string | null>('');
+const copyPresetName = ref<string | null>('');
 const activePreset = shallowRef<UserCustomPreset | null>(null);
 // eslint-disable-next-line vue/no-setup-props-reactivity-loss
 const activeCreatePreset = ref<boolean | null>(!!props.presets.length);
@@ -433,11 +435,11 @@ const isCurrentPreset = (preset: UserCustomPreset) => {
 };
 
 const createPreset = async () => {
-    emit('create', newPresetName.value, props.selectedPreset);
+    emit('create', newPresetName.value ?? '', props.selectedPreset);
 };
 
 const copyPreset = async () => {
-    emit('create', copyPresetName.value, activePreset.value!.json);
+    emit('create', copyPresetName.value ?? '', activePreset.value!.json);
 };
 
 const exportPreset = (preset: UserCustomPreset) => {

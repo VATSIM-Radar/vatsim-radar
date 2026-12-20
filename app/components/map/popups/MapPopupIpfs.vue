@@ -85,7 +85,7 @@
                 </ui-input-number>
                 <ui-button
                     class="ipfs-info_obt_btn"
-                    :disabled="saving"
+                    :disabled="saving || !validEstimate"
                     size="M"
                     @click="saveEstimate"
                 >
@@ -287,9 +287,11 @@ const secondBlocks = computed(() => {
     return items;
 });
 
-const hrs = ref(0);
-const mins = ref(0);
+const hrs = ref<number | null>(0);
+const mins = ref<number | null>(0);
 const saving = ref(false);
+const validEstimate = computed(() => hrs.value !== null && Number.isInteger(hrs.value) && hrs.value >= 0 && hrs.value <= 23 &&
+    mins.value !== null && Number.isInteger(mins.value) && mins.value >= 0 && mins.value <= 59);
 
 async function setReadyStatus(ready: boolean) {
     saving.value = true;
@@ -312,6 +314,8 @@ async function setReadyStatus(ready: boolean) {
 }
 
 async function saveEstimate() {
+    if (!validEstimate.value || saving.value) return;
+
     saving.value = true;
     try {
         const data = await $fetch<IpfsUser>(`/api/data/vatsim/pilot/${ props.pilot.cid }/ipfs`, {

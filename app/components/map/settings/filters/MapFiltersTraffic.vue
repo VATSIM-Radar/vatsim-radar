@@ -1,8 +1,8 @@
 <template>
     <div class="traffic __info-sections __info-sections--gap-16">
         <ui-tabs
-            v-model="tab"
             mobile-vertical
+            :model-value="tab"
             :tabs="{
                 filters: {
                     title: 'Filters',
@@ -14,6 +14,7 @@
                     title: 'Share',
                 },
             }"
+            @update:modelValue="tab = $event ?? ''"
         />
 
         <map-filters v-if="tab === 'filters'"/>
@@ -113,7 +114,7 @@ const mapStore = useMapStore();
 const { copy, copyState } = useCopyText();
 
 const includeOverlays = ref(false);
-const customUrl = ref('');
+const customUrl = ref<string | null>('');
 
 const tab = ref('filters');
 

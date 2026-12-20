@@ -86,13 +86,15 @@
                 @click.stop
             >
                 <ui-input-text
-                    v-model="user.name"
+                    :model-value="user.name"
                     @change="editUserList({ id: list.id, users: list.users })"
+                    @update:modelValue="user.name = $event ?? ''"
                 />
                 <ui-input-text
-                    v-model="user.comment"
+                    :model-value="user.comment"
                     placeholder="Comment"
                     @change="editUserList({ id: list.id, users: list.users })"
+                    @update:modelValue="user.comment = $event ?? undefined"
                 />
                 <ui-radio-group
                     v-if="store.lists.length > 1"

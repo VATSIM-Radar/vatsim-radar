@@ -1,4 +1,5 @@
 import type { VatDataVersions } from '~/types/data';
+import { logBench } from '~/composables';
 import type { VatSpyAirport, VatSpyAPIData, VatSpyData, VatSpyDataProperties } from '~/types/data/vatspy';
 import type {
     VatsimActiveEvent,
@@ -26,7 +27,6 @@ import type {
     VatglassesDynamicAPIData,
     VatglassesPosition,
 } from '~/utils/server/storage';
-import { View } from 'ol';
 import { clientDB } from '~/composables/render/idb';
 import type { ClientNavigraphData } from '~/composables/render/idb';
 import { checkForWSData } from '~/composables/render/ws';
@@ -367,6 +367,7 @@ export function useDataStore(): UseDataStore {
 
 // Short data
 export function setVatsimDataStore(_vatsimData: VatsimLiveCompactDataShort) {
+    const log = logBench('dataShort');
     const vatsimData: VatsimLiveDataShort = {
         ..._vatsimData,
         pilots: [],
@@ -500,6 +501,7 @@ export function setVatsimDataStore(_vatsimData: VatsimLiveCompactDataShort) {
     }]));
 
     data.keyedPrefiles.value = Object.fromEntries(vatsimData.prefiles.map(pilot => [pilot.cid.toString(), pilot]));
+    log();
 }
 
 export function setVatsimMandatoryData(mandatoryData: VatsimMandatoryData) {
@@ -759,12 +761,6 @@ export async function setupDataFetch({ onMount, onFetch, onSuccessCallback }: {
         }
 
         store.initStatus.status = false;
-
-        new View({
-            center: [37.617633, 55.755820],
-            zoom: 2,
-            multiWorld: false,
-        });
 
         startIntervalChecks();
         onSuccessCallback?.();

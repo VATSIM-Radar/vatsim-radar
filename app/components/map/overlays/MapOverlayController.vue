@@ -2,20 +2,22 @@
     <popup-overlay
         v-if="atc"
         v-model:collapsed="overlay.collapsed"
-        v-model:minified="overlay.minified"
-        v-model:tab="tab"
         class="atc"
         collapsible
         :header-actions="['sticky']"
         max-height="100%"
+        :minified="overlay.minified"
         model-value
+        :tab="tab"
         :tabs="{
             info: {
                 title: 'Info',
                 sections: getSections,
             },
         }"
+        @update:minified="overlay.minified = $event as boolean"
         @update:modelValue="!$event ? mapStore.overlays = mapStore.overlays.filter(x => x.id !== overlay.id) : undefined"
+        @update:tab="tab = $event ?? ''"
     >
         <template #action-sticky>
             <map-overlay-pin-icon :overlay="overlay"/>

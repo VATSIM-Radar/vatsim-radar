@@ -276,13 +276,13 @@
             Flight plan
         </ui-block-title>
         <div class="__section-group">
-            <ui-input-text v-model="flightPlan.departure">
+            <ui-input-text :model-value="flightPlan.departure" @update:modelValue="flightPlan.departure = $event ?? ''">
                 Departure
             </ui-input-text>
-            <ui-input-text v-model="flightPlan.arrival">
+            <ui-input-text :model-value="flightPlan.arrival" @update:modelValue="flightPlan.arrival = $event ?? ''">
                 Arrival
             </ui-input-text>
-            <ui-input-text v-model="flightPlan.plan">
+            <ui-input-text :model-value="flightPlan.plan" @update:modelValue="flightPlan.plan = $event ?? ''">
                 Flight plan
             </ui-input-text>
         </div>

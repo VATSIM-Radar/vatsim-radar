@@ -78,8 +78,8 @@ const dataStore = useDataStore();
 const model = defineModel({ type: Boolean, default: true });
 const isOffline = defineModel('offline', { type: Boolean, default: false });
 
-const collapsedFlight = ref(false);
-const collapsedPlan = ref(false);
+const collapsedFlight = ref<boolean | null>(false);
+const collapsedPlan = ref<boolean | null>(false);
 const isPrefile = ref(false);
 const loading = ref(false);
 

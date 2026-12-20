@@ -19,11 +19,12 @@
                 </ui-text>
             </div>
             <ui-select
-                v-model="selectedAirport"
                 class="dashboard-awos__airport-select"
                 :class="{ 'dashboard-awos__airport-select--hidden': collapsed || airportItems.length <= 1 }"
                 :items="airportItems"
+                :model-value="selectedAirport"
                 width="120px"
+                @update:modelValue="selectedAirport = $event as string | null"
             />
         </div>
 

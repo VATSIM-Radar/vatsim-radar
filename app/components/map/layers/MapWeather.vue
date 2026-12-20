@@ -119,12 +119,18 @@ async function initLayer() {
                 tileSize: 256,
                 tileLoadFunction(imageTile, src) {
                     const image = (imageTile as ImageTile).getImage() as HTMLImageElement;
+                    const cleanup = () => {
+                        clearTimeout(timer);
+                        image.onload = null;
+                        image.onerror = null;
+                    };
                     const timer = setTimeout(() => {
+                        cleanup();
                         imageTile.setState(TileState.ERROR);
                         console.log('Weather tile load failed by timeout');
                     }, 5000);
-                    image.addEventListener('load', () => clearTimeout(timer));
-                    image.addEventListener('error', () => clearTimeout(timer));
+                    image.onload = cleanup;
+                    image.onerror = cleanup;
                     image.src = src;
                 },
             }),

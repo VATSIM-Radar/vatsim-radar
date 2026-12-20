@@ -19,8 +19,9 @@
 
         <ui-input-text
             v-if="store.user"
-            v-model="store.presetImport.name"
+            :model-value="store.presetImport.name"
             placeholder="Enter a name for new preset"
+            @update:modelValue="store.presetImport.name = $event ?? ''"
         />
 
         <template #actions>

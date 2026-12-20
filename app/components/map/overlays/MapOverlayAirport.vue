@@ -2,16 +2,18 @@
     <popup-overlay
         v-if="airport"
         v-model:collapsed="overlay.collapsed"
-        v-model:minified="overlay.minified"
-        v-model:tab="tab"
         class="airport"
         collapsible
         :disabled="store.config.airport === props.overlay.data.icao || store.config.airports?.includes(props.overlay.data.icao)"
         :header-actions="(store.config.airport === props.overlay.data.icao && overlay.sticky) ? ['counts'] : ['counts', 'sticky']"
         max-height="100%"
+        :minified="overlay.minified"
         model-value
+        :tab="tab"
         :tabs
+        @update:minified="overlay.minified = $event as boolean"
         @update:modelValue="!$event ? mapStore.overlays = mapStore.overlays.filter(x => x.id !== overlay.id) : undefined"
+        @update:tab="tab = $event as 'aircraft' | 'atc' | 'info' | 'procedures' | undefined"
     >
         <template #title>
             <div class="pilot-header">
@@ -76,7 +78,7 @@
                     :bookmark
                 />
                 <ui-button
-                    :disabled="!bookmarkName || store.bookmarks.some(x => x.name.toLowerCase() === bookmarkName.toLowerCase())"
+                    :disabled="!bookmarkName || store.bookmarks.some(x => x.name.toLowerCase() === bookmarkName?.toLowerCase())"
                     size="S"
                     @click="createBookmark"
                 >
@@ -329,10 +331,10 @@ const showOnMap = () => {
 
 const aircraftCount = computed(() => Object.values(dataAirport.value?.aircraft ?? {}).reduce((acc, items) => acc + items.length, 0));
 
-const bookmarkName = ref('');
+const bookmarkName = ref<string | null>('');
 const bookmark = ref<UserBookmark>({ zoom: 14 });
 const createBookmark = async () => {
-    await sendUserPreset(bookmarkName.value, bookmark.value, 'bookmarks', createBookmark);
+    await sendUserPreset(bookmarkName.value ?? '', bookmark.value, 'bookmarks', createBookmark);
     await store.fetchBookmarks();
 };
 
