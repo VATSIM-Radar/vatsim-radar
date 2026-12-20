@@ -265,7 +265,7 @@ export function setAircraftStyle(layer: VectorLayer) {
             const airportColor = airports.value[arrival ?? ''] && (status === 'default' || status === 'ground') && !list && !wfFlight;
             const shouldTintPngIcon = filterColor || !pngImage || airportColor || (color && color.color !== 'blue500');
             const suffix = `${ shouldTintPngIcon ? '-white' : '' }${ store.theme === 'light' ? '-light' : '' }`;
-            const pngSrc = `/_ipx/w_${ getAircraftPngWidth(scaledWidth) },quality_100,f_webp/aircraft/${ icon.icon }${ suffix }.png`;
+            const pngSrc = `/_ipx/w_${ getAircraftPngWidth(scaledWidth) },quality_${ shouldTintPngIcon ? 100 : 85 },f_webp/aircraft/${ icon.icon }${ suffix }.png`;
             const fallbackPngSrc = `/aircraft/${ icon.icon }${ suffix }.png`;
 
             const optimizedPng = schedulePngIconForFetch(pngSrc, fallbackPngSrc);
