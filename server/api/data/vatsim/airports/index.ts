@@ -8,7 +8,7 @@ export default defineEventHandler(async event => {
     // Isolate per-airport failures so one slow or unavailable source does not discard the other results.
     const results = await mapAirportsInBatches(airports, async icao => {
         try {
-            return [icao, await getVatsimAirportData(icao, { excludeWeather: true })] as const;
+            return [icao, await getVatsimAirportData(icao, { includeWeather: false })] as const;
         }
         catch (error) {
             console.error(error);
