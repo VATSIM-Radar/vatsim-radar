@@ -16,6 +16,7 @@ import type { Feature as TurfFeature, Polygon as TurfPolygon, Position } from 'g
 import { polygon } from '@turf/helpers';
 import { stringToArray } from '~/utils/shared';
 import { getCombinationPool } from '~/composables/render/combination-pool';
+import { extendVatglassesPositions } from '~/utils/data/vatglasses-extend';
 import {
     ensureVatglassesCombinedCacheVersion,
     getVatglassesCombinedCache,
@@ -288,6 +289,11 @@ export async function updateVATGlasses(context: DataUpdateContext) {
         vgCountriesCache[country] ??= countryData;
 
         countries[country] = countryData;
+        extendVatglassesPositions(countryData, foundControllers[country], checkIgnoredPosition);
+    }
+
+    for (const country in countries) {
+        const countryData = countries[country];
 
         const positions = Object.keys(foundControllers[country]);
 
@@ -493,6 +499,18 @@ export async function updateVATGlasses(context: DataUpdateContext) {
     // If VG positions matched live controllers but no airspace matched this tick, keep the previous geometry.
     // This prevents a transient bad dynamic ownership snapshot from replacing rendered sectors with an empty map.
     if (hasNestedEntries(vatglassesActivePositions) && hasNestedEntries(foundControllers) && !hasNestedEntries(finalPositions)) {
+        // A position that has stopped extending must not retain its previous sectors.
+        for (const [country, positions] of Object.entries(vatglassesActivePositions)) {
+            for (const [id, position] of Object.entries(positions)) {
+                const atc = foundControllers[country]?.[id];
+                if (!atc?.length) continue;
+
+                finalPositions[country] ??= {};
+                finalPositions[country][id] = { ...position, atc };
+            }
+        }
+        dataStore.vatglassesActivePositions.value = finalPositions;
+
         // Leave controllers eligible for the SimAware fallback because VG has no geometry to render.
         context.atcAdded = new Set();
         firstRun = false;

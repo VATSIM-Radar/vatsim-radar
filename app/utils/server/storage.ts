@@ -94,13 +94,10 @@ export interface VatglassesAirport {
 }
 
 export interface VatglassesExtend {
-    type?: 'match' | 'override';
-    maps: {
+    type?: 'match' | 'override' | null;
+    maps?: {
         suffix?: string[];
-        map?: {
-            key: string;
-            value: string | string[];
-        };
+        map?: Record<string, string | string[]>;
     }[];
 }
 
