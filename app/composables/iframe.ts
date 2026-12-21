@@ -18,6 +18,10 @@ const iframeWhitelist = [
     'vatsim-scandinavia.org',
     'vatca.org',
     'efb.virtualetd.com',
+    'vklm.eu',
+    'vacc-slovakia.sk',
+    'www.vacc-slovakia.sk',
+    'vatsimperu.com',
 ];
 
 export async function useIframeHeader() {
