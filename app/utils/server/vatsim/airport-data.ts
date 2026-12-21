@@ -5,28 +5,30 @@ import { handleH3Error } from '~/utils/server/h3';
 import { getAirportWeather } from '~/utils/server/vatsim/weather';
 import { getVatsimAirportInfo } from '~/utils/server/vatsim';
 import type { VatsimAirportData } from '~~/server/api/data/vatsim/airport/[icao]/index';
-import type { VatsimBooking } from '~/types/data/vatsim';
 import { BULK_AIRPORT_CONCURRENCY, MAX_BULK_AIRPORTS } from '~/utils/shared';
+import { getBaysAirports, getBaysStatuses } from '~/utils/server/bays.ts';
+
+const airportsWithBays = new Set<string>();
 
 export async function getVatsimAirportData(icao: string, {
-    weatherOnly = false,
-    controllersOnly = false,
-    excludeBookings = false,
-    excludeWeather = false,
+    includeWeather = true,
+    includeBookings = true,
+    includeInfo = true,
+    includeBays = false,
 }: {
-    weatherOnly?: boolean;
-    controllersOnly?: boolean;
-    excludeBookings?: boolean;
-    excludeWeather?: boolean;
+    includeWeather?: boolean;
+    includeBookings?: boolean;
+    includeInfo?: boolean;
+    includeBays?: boolean;
 } = {}): Promise<VatsimAirportData> {
-    const bookings: VatsimBooking[] = excludeBookings
-        ? []
-        : radarStorage.vatsimStatic.bookings.filter(b => b.atc.callsign.split('_')[0] === icao);
-
-    const data: VatsimAirportData = { bookings };
+    const data: VatsimAirportData = {};
     const requests: Promise<void>[] = [];
 
-    if (!controllersOnly && !excludeWeather) {
+    if (includeBookings) {
+        data.bookings = radarStorage.vatsimStatic.bookings.filter(b => b.atc.callsign.split('_')[0] === icao);
+    }
+
+    if (includeWeather) {
         requests.push((async () => {
             try {
                 const weather = await getAirportWeather(icao);
@@ -39,10 +41,31 @@ export async function getVatsimAirportData(icao: string, {
         })());
     }
 
-    if (!weatherOnly && !controllersOnly) {
+    if (includeInfo) {
         requests.push((async () => {
             try {
                 data.vatInfo = await getVatsimAirportInfo(icao);
+            }
+            catch (error) {
+                console.error(error);
+            }
+        })());
+
+        requests.push((async () => {
+            try {
+                data.hasBays = airportsWithBays.has(icao) || (await getBaysAirports()).some(x => x.icao === icao);
+                if (!airportsWithBays.has(icao) && data.hasBays) airportsWithBays.add(icao);
+            }
+            catch (error) {
+                console.error(error);
+            }
+        })());
+    }
+
+    if (includeBays) {
+        requests.push((async () => {
+            try {
+                data.activeBays = await getBaysStatuses(icao);
             }
             catch (error) {
                 console.error(error);

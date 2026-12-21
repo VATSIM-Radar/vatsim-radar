@@ -347,6 +347,7 @@ Prisma client output is generated into `.nuxt/prisma` and imported via the `#pri
 Types:
 
 - `app/types/data/vatsim.ts`: VATSIM live, compact, pilot, controller, event, booking, stats types.
+- `app/types/data/bays.ts`: OzBays flight, bay, airport, and bay request data types.
 - `app/types/data/vatsim-kafka.ts`: Kafka-related VATSIM types.
 - `app/types/data/vatspy.ts`: VATSpy data structures.
 - `app/types/data/navigraph.ts`: Navigraph client-facing types.
@@ -431,7 +432,7 @@ Add a VATSIM data field:
 Airport details/race-prone loading:
 
 - Map airport popups are created in `useMapStore().addAirportOverlay()` (`app/store/map.ts`). Saved and preset overlays use `app/composables/map/airport-overlays.ts` to batch initial airport info; dashboard weather and the Conditions Request popup (`app/components/popups/PopupMetar.vue`) use bulk METAR/NOTAM routes. Bulk airport routes share a 100-ICAO query cap and process at most 10 airports concurrently in fixed batches.
-- Bulk airport routes live in `server/api/data/vatsim/airports/{index,metar,notams}.ts`; airport info is shared with the single-airport index route through `app/utils/server/vatsim/airport-data.ts`.
+- Bulk airport routes live in `server/api/data/vatsim/airports/{index,metar,notams}.ts`; airport info is shared with the single-airport index route through `app/utils/server/vatsim/airport-data.ts`. The single-airport route exposes `includeWeather`, `includeBookings`, and `includeInfo` query flags.
 - Single and bulk airport weather requests share `getAirportWeather()` in `app/utils/server/vatsim/weather.ts`. It reads per-airport Redis keys `airport-<ICAO>-metar`, fetches Aviation Weather Center raw METAR/TAF for cache misses, and falls back to VATSIM METAR. TAF display parsing lives in `app/components/features/vatsim/airport/AirportTaf.vue`.
 - The popup component is `app/components/map/overlays/MapOverlayAirport.vue`; it loads METAR and NOTAM on first expansion and refreshes them every minute while expanded, followed by a controllers/bookings-only request merged into the airport data. Airport info is fetched separately from those vendor-backed sources.
 - Weather/NOTAM results are applied together after `refreshWeatherAndNotams()` settles both requests, by looking up the overlay ID in the store. METAR/TAF share `overlay.data.airport` with the initial `addAirportOverlay()` info request; NOTAMs live separately in `overlay.data.notams`. The initial info writer awaits its response before selecting the `Object.assign` target, preserving intervening weather updates. The popup timer still spreads airport data before awaiting its bookings request; overlapping timer passes can therefore restore stale weather. Its async interval has no in-flight guard or bookings-request timeout/error handler.
