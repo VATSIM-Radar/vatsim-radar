@@ -133,8 +133,9 @@ async function downloadNavigraphFile({ fileUrl, path, filename }: { fileUrl: str
         mkdirSync(unpackPath);
         await unpack(tempPath, unpackPath);
 
-        const dirList = readdirSync(unpackPath);
-        if (!dirList[0]) throw new Error('Navigraph archive unpacked without files');
+        const databaseFile = readdirSync(unpackPath, { recursive: true, withFileTypes: true })
+            .find(entry => entry.isFile() && entry.name.toLowerCase().endsWith('.s3db'));
+        if (!databaseFile) throw new Error('Navigraph archive contains no .s3db file');
 
         if (existsSync(finalPath) && !isNavigraphDatabaseUsable(finalPath)) {
             rmSync(finalPath, { force: true });
@@ -142,7 +143,7 @@ async function downloadNavigraphFile({ fileUrl, path, filename }: { fileUrl: str
 
         if (existsSync(finalPath)) return;
 
-        renameSync(join(unpackPath, dirList[0]), finalPath);
+        renameSync(join(databaseFile.parentPath, databaseFile.name), finalPath);
         if (!isNavigraphDatabaseUsable(finalPath)) {
             rmSync(finalPath, { force: true });
             throw new Error(`Downloaded Navigraph database is invalid: ${ finalPath }`);
