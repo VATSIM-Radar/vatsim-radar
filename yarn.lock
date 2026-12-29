@@ -7430,10 +7430,17 @@ __metadata:
   languageName: node
   linkType: hard
 
-"adm-zip@npm:*, adm-zip@npm:0.6.1":
+"adm-zip@npm:*":
   version: 0.6.1
   resolution: "adm-zip@npm:0.6.1"
   checksum: 10c0/78233c6fbfd418dd605ef3c4c6a656406a49f81f716f2850d565f5e55915f18b99f4fdaf15436d77c73536da0915eeca33adab8055872a983b0ac7d07664cd25
+  languageName: node
+  linkType: hard
+
+"adm-zip@npm:0.7.2":
+  version: 0.7.2
+  resolution: "adm-zip@npm:0.7.2"
+  checksum: 10c0/a0901e6b54c561494b8797d50473260fcfaf96137471b87ea43abf1510cd44d6f8591b10e946207e8fa5377b39b394a12a21aecf09f916cbc6eb650b32fef728
   languageName: node
   linkType: hard
 
@@ -16903,7 +16910,7 @@ __metadata:
     "@vueuse/components": "npm:15.1.0"
     "@vueuse/core": "npm:15.1.0"
     "@vueuse/nuxt": "npm:15.1.0"
-    adm-zip: "npm:0.6.1"
+    adm-zip: "npm:0.7.2"
     better-sqlite3: "npm:13.2.0"
     chardet: "npm:2.2.0"
     chart.js: "npm:4.6.3"
