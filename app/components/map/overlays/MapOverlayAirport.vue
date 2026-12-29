@@ -480,7 +480,7 @@ onMounted(() => {
         await refreshWeatherAndNotams();
         props.overlay.data.airport = {
             ...props.overlay.data.airport,
-            ...await $fetch<VatsimAirportData>(`/api/data/vatsim/airport/${ props.overlay.key }?requestedDataType=2`),
+            ...await $fetch<VatsimAirportData>(`/api/data/vatsim/airport/${ props.overlay.key }?includeWeather=0&includeInfo=0`),
         };
     }, 1000 * 60);
 
