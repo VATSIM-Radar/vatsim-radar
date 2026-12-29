@@ -2,12 +2,15 @@ import { validateAirportIcao } from '~/utils/server/vatsim';
 import type { VatsimAirportInfo } from '~/utils/server/vatsim';
 import { getVatsimAirportData } from '~/utils/server/vatsim/airport-data';
 import type { VatsimBooking } from '~/types/data/vatsim';
+import type { OzBaysBay } from '~/types/data/bays.ts';
 
 export interface VatsimAirportData {
     metar?: string;
     taf?: string;
     vatInfo?: VatsimAirportInfo | null;
     bookings?: VatsimBooking[];
+    hasBays?: boolean;
+    activeBays?: OzBaysBay[];
 }
 
 export default defineEventHandler(async (event): Promise<VatsimAirportData | undefined> => {
@@ -16,10 +19,11 @@ export default defineEventHandler(async (event): Promise<VatsimAirportData | und
 
     const { icao } = validateAirport;
 
+    const query = getQuery(event);
     return getVatsimAirportData(icao, {
-        weatherOnly: getQuery(event).requestedDataType === '1',
-        controllersOnly: getQuery(event).requestedDataType === '2',
-        excludeBookings: getQuery(event).excludeBookings === '1',
-        excludeWeather: getQuery(event).excludeWeather === '1',
+        includeWeather: query.includeWeather !== '0',
+        includeBookings: query.includeBookings !== '0',
+        includeInfo: query.includeInfo !== '0',
+        includeBays: query.includeBays === '1',
     });
 });

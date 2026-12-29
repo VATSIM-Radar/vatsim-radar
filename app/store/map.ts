@@ -368,7 +368,7 @@ export const useMapStore = defineStore('map', {
                 if (fetchData) {
                     overlay.data.airport ??= {};
 
-                    const data = await $fetch<VatsimAirportData>(`/api/data/vatsim/airport/${ airport }?excludeWeather=1`, {
+                    const data = await $fetch<VatsimAirportData>(`/api/data/vatsim/airport/${ airport }?includeWeather=0`, {
                         timeout: 15000,
                     });
 

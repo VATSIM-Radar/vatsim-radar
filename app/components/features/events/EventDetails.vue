@@ -177,7 +177,7 @@ const bookings = await useLazyAsyncData<Record<string, VatsimBooking[]>>(compute
         .map(async ({ icao }) => (
             [
                 icao,
-                (await $fetch<{ bookings: VatsimBooking[] }>(`/api/data/vatsim/airport/${ icao }?requestedDataType=2`).catch(e => {
+                (await $fetch<{ bookings: VatsimBooking[] }>(`/api/data/vatsim/airport/${ icao }?includeWeather=0&includeInfo=0`).catch(e => {
                     console.error(e);
                     return { bookings: [] };
                 })).bookings.filter(x => x.start >= start.value && x.end <= end.value),
