@@ -9,6 +9,7 @@ const iframeWhitelist = [
     'vatcol.org',
     'urrv.me',
     'vatsim.net',
+    'vatsim.dev',
     'vatsim-petersburg.com',
     'vatsim-radar.com',
     'wfhub.local',
