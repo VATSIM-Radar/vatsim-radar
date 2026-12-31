@@ -14,7 +14,7 @@ async function fetchLatestCommitSHA(postfix?: string): Promise<string> {
     if (isDebug() && hasLocalFile('vatglasses.zip')) return Date.now().toString();
     const commits = await githubRequest<{ sha: string }[]>(GITHUB_API_URL);
 
-    if (postfix) return `${ commits[0].sha }-${ postfix }`;
+    if (postfix) return `${commits[0].sha}-${postfix}`;
     return commits[0].sha;
 }
 
@@ -37,7 +37,7 @@ function combineJsonFiles(zip: AdmZip): VatglassesData {
     const ignoredFiles = ['nodata'];
 
     zipEntries.forEach(entry => {
-        if (entry.entryName.endsWith('.json') && !ignoredFiles.some(x => entry.entryName.endsWith(`${ x }.json`))) {
+        if (entry.entryName.endsWith('.json') && !ignoredFiles.some(x => entry.entryName.endsWith(`${x}.json`))) {
             const pathParts = entry.entryName.split('/');
             const fileName = pathParts.pop(); // Get the filename
             const folderPath = pathParts; // Get the folder path as an array
@@ -69,7 +69,7 @@ function combineJsonFiles(zip: AdmZip): VatglassesData {
                     }
                 }
                 catch (e) {
-                    console.warn(`Error parsing ${ fileName }`, e);
+                    console.warn(`Error parsing ${fileName}`, e);
                 }
             }
         }
@@ -97,16 +97,30 @@ function convertToDecimalDegrees(coordinate: string): number {
 function convertCoords(combinedData: VatglassesData): VatglassesData {
     const combinedDataMap = new Map(Object.entries(combinedData));
 
-    // Loop through all entries in the Map and convert coordinates
     combinedDataMap.forEach((countryGroup, key) => {
         try {
             Object.values(countryGroup.airspace).forEach(airspace => {
                 airspace.sectors.forEach(sector => {
-                    // @ts-expect-error: only temporary code
-                    sector.points = sector.points.map(point => {
-                        const [lat, lon] = point;
-                        return [convertToDecimalDegrees(lon), convertToDecimalDegrees(lat)];
-                    });
+                    // Prefer decimalPoints if present (already decimals)
+                    if (sector.decimalPoints && Array.isArray(sector.decimalPoints)) {
+                        // @ts-expect-error temporary until types are updated
+                        sector.points = sector.decimalPoints.map(point => {
+                            const [lat, lon] = point;
+                            // Preserve existing [lon, lat] output order
+                            return [lon, lat];
+                        });
+                    }
+                    // Fall back to old DMS "points" format
+                    else if (sector.points && Array.isArray(sector.points)) {
+                        // @ts-expect-error temporary
+                        sector.points = sector.points.map(point => {
+                            const [lat, lon] = point;
+                            return [
+                                convertToDecimalDegrees(lon),
+                                convertToDecimalDegrees(lat),
+                            ];
+                        });
+                    }
                 });
             });
         }
